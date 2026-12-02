@@ -82,6 +82,18 @@ vendor や lock のバージョンは、マニフェストの制約を今も満�
 
 `composer` コマンドの実行、プライベートリポジトリ(Private Packagist、Satis、`vcs`/`path` リポジトリ)、`COMPOSER_VENDOR_DIR` の扱い、`replace`/`provide` の解決、依存関係グラフのいずれもここには含まれません。
 
+### Pythonの実装
+
+Pythonの実装は [`packages/core/src/providers/pypi/`](packages/core/src/providers/pypi/) にあります。1つのプロバイダー(id は `pypi`)が3種類のマニフェストを読みます。[`pyproject.ts`](packages/core/src/providers/pypi/pyproject.ts) は `pyproject.toml` を読みます。対象は PEP 621 の `[project]` の依存関係と optional dependencies、PEP 735 の `[dependency-groups]`、`[build-system]` の `requires`、uv と PDM の dev dependencies、Poetry の `[tool.poetry]` のテーブルです。Poetry の `^` と `~` の制約は、[`poetry.ts`](packages/core/src/providers/pypi/poetry.ts) が poetry-core と同じ規則で PEP 440 に変換します。[`requirements.ts`](packages/core/src/providers/pypi/requirements.ts) は `requirements*.txt` と `*.in`、`requirements/` ディレクトリ内のファイルを読み、[`pipfile.ts`](packages/core/src/providers/pypi/pipfile.ts) は Pipenv の `Pipfile` を読みます。文字列で書かれた依存関係はすべて [`requirement.ts`](packages/core/src/providers/pypi/requirement.ts) の PEP 508 パーサーを通り、extras と環境マーカーは捨てます。PyPI、lockfile、インストール済みのメタデータはどれも PEP 503 で正規化した名前でパッケージを管理しているので、名前はこの形で比較します。URL、パス、VCS から取得する依存関係(`name @ url`、uv の sources、Poetry の `git`/`path`/`url`、Pipfile の `git`/`path`/`file`)は direct として扱い、インストール済みのものからしかライセンスを取りません。
+
+解決は `.venv` → lockfile → PyPI の順に進みます。[`installed.ts`](packages/core/src/providers/pypi/installed.ts) はマニフェストのディレクトリかその上にある、`pyvenv.cfg` を持つ一番近い `.venv` か `venv` を探します。見つかったら `Lib/site-packages`(Windows)か `lib/python*/site-packages`(POSIX)の `*.dist-info` ディレクトリを列挙し、`METADATA` を読みます。ディレクトリを列挙するプロバイダーはこれだけで、そのために `FileSystemLike.readDirectory` があります。[`lockfile.ts`](packages/core/src/providers/pypi/lockfile.ts) は、`pyproject.toml` に対しては `uv.lock`(uv ワークスペースのルートまで上にたどって探す)、`poetry.lock`、`pdm.lock`、`pylock.toml` を、`Pipfile` に対しては `Pipfile.lock` を読みます。`requirements*.txt` には対応する lockfile がありません。インストール済みや lockfile のバージョンは、マニフェストの制約を満たしている場合にだけ使います。lockfile の場合は、制約を満たすバージョンがちょうど1つに決まる必要があり、そうでなければ次の段階に進みます。lockfile にはライセンスが書かれていないので、lockfile で決まったバージョンでも PyPI へのリクエストが1回必要です。lockfile がない場合、[`client.ts`](packages/core/src/providers/pypi/client.ts) は `==` のピン1つだけなら `https://pypi.org/pypi/<name>/<version>/json` を直接取得します。PEP 592 により、ピンは yanked のリリースも選べます。それ以外は `https://pypi.org/pypi/<name>/json` を読み、ファイルのないリリースと yanked のリリースを除いて、PEP 440 のプレリリースの規則に従って一番高いものを選びます。このレスポンスの `info` は最新リリースの情報なので、そのメタデータとしてキャッシュします。最新リリースが範囲を満たすなら、リクエストは1回で済みます。
+
+PyPI に何を送ってよいかは、カスタムインデックスの設定で決まります。`pyproject.toml` に `explicit` でないインデックス(uv の `[[tool.uv.index]]` や `index-url`、`priority = "explicit"` のない Poetry のソース、PDM のソース)がある場合、`requirements*.txt` が PyPI 以外を指す `--index-url` か `--extra-index-url` を設定している場合、Pipfile のパッケージのソースが PyPI でない場合、そのエントリは `pypiOnly` になりません。このとき、lockfile がそのパッケージの取得元を PyPI と記録していない限り、名前を PyPI に送りません。取得元を記録しているのは uv.lock、poetry.lock、Pipfile.lock と、`index` を持つ pylock.toml のエントリです。pdm.lock は取得元を記録しないので、pdm.lock のピンは根拠になりません。ホバータイトルの `https://pypi.org/project/<name>/<version>/` へのリンクは、`pypiOnly` で、URL やパスからインストールされていない(PEP 610 の `direct_url.json` がない)エントリにだけ付けます。
+
+[`metadata.ts`](packages/core/src/providers/pypi/metadata.ts) は `METADATA` ファイルと PyPI の `info` のどちらも1つの `PackageMetadata` に変換します。ライセンスは次の順で最初に見つかったものを使います。PEP 639 の `License-Expression`、すべてが SPDX 識別子に対応するときのライセンス分類子(対応表は trove-classifiers から作り、複数あれば `OR` でつなぐ。プロジェクトは利用できるライセンスをすべて分類子に並べるため)、短い1行の `License` フィールド、最後に分類子の名前です。最後の段階があるので、`BSD License` のようにどのライセンスか決まらない分類子も推測せずにそのまま表示します。`Requires-Python` は `pythonVersion` になり、npm の `engines.node` と同じ形で表示します。
+
+[`spec.ts`](packages/core/src/providers/pypi/spec.ts) は PEP 440 のバージョンの解析、順序、specifier、候補の選定を実装しており、ほかのエコシステムの範囲指定とは独立しています。`packaging` が生成した TSV のオラクルに対してテストされており、オラクルと lockfile のフィクスチャの再生成方法は [`pypi-provenance.md`](test/fixtures/lockfiles/pypi-provenance.md) に書いてあります。説明文とオラクルが食い違うときは、オラクルの結果に合わせてください。Python、pip、uv などのツールの実行、プロジェクト外の環境(Poetry や Pipenv のキャッシュディレクトリ、conda、`$VIRTUAL_ENV`)の読み込み、requirements ファイルの `-r`/`-c` によるインクルードのいずれもここには含まれません。
+
 ## 別のエコシステムを追加する
 
 `LicenseProvider` を実装して登録し、拡張機能の起動条件と設定を追加します。
@@ -116,11 +128,6 @@ README の英語版と日本語版にある対応言語の表は、[`i18n/suppor
 レジストリが本当に別途宣言されたホームページを公開している場合は、通常どおり `homepage` に設定してください。`buildHover` は、`Homepage` の行がタイトルのリンクと同じ URL になる場合はその行を表示しません(独自のホームページを持たない JSR がこれに当たります)。
 
 レジストリがパッケージのソースリポジトリも公開している場合は、同じように `repository` を設定してください。`buildHover` はそれを `Homepage` リンクの横に表示し、URL が `github.com` のものなら GitHub のロゴ付きで `GitHub`、それ以外なら `Repository` というラベルで表示します。レジストリが宣言する値は、まずブラウザで開ける `https:` URLに正規化してください。npm の `repository` フィールドだけでも6種類ほどの書き方があり、[`normalizeRepositoryUrl`](packages/core/src/providers/repository.ts) がそれらを1つの形にそろえます。Composer の `source` レコードもこの関数で処理します。URL をパッケージ名から推測して作らず、分からないときは `repository` を未設定のままにしてください。
-
-Python への対応は予定していますが、まだ実装していません。現在の状況は [README.md](README.md#サポート言語) からリンクされているIssueを参照してください。以下のメタデータエンドポイントが役立つかもしれません。
-
-- PyPI: `https://pypi.org/pypi/<name>/<version>/json` → `info.license` / `info.classifiers`
-- [deps.dev](https://docs.deps.dev/api/v3/) の `GetVersion` は、Goと同じくPyPIについても `licenses` を返します
 
 ## ドキュメントとi18n
 
@@ -194,7 +201,7 @@ Cargo、MoonBit、Go、Composerはそれぞれ専用のIntegrationテスト用�
 
 [`test/fixtures/`](test/fixtures/) には、npm、pnpm、Yarn、Bun で生成したロックファイルとサンプルワークスペースを置いています。各テストで共通して使います。
 
-プロバイダーの追加や解決ロジックの変更を行う際は、[`packages/core/test/`](packages/core/test/) 内の既存のテストの隣にユニットテストを追加してください。対象のエコシステムの形に近いもの、`npm.test.ts`(npm/JSR)、`crates.test.ts`(Cargo)、`moonbit.test.ts`(MoonBit)、`go.test.ts`(Go)、`rubygems.test.ts`(Ruby)、`composer.test.ts`(Composer)のいずれかに倣ってください。Integrationテストが必要になるのは、実際のVS Codeホスト(アクティベーション、`vscode.workspace.fs`、実際の設定)に本当に依存する挙動を検証する場合だけです。各テストスイートは [`test/fixtures/workspace/`](test/fixtures/workspace/)、[`test/fixtures/cargo-workspace/`](test/fixtures/cargo-workspace/)、[`test/fixtures/moonbit-workspace/`](test/fixtures/moonbit-workspace/)、[`test/fixtures/go-workspace/`](test/fixtures/go-workspace/)、[`test/fixtures/ruby-workspace/`](test/fixtures/ruby-workspace/)、[`test/fixtures/composer-workspace/`](test/fixtures/composer-workspace/) のフィクスチャを共通で使っています。
+プロバイダーの追加や解決ロジックの変更を行う際は、[`packages/core/test/`](packages/core/test/) 内の既存のテストの隣にユニットテストを追加してください。対象のエコシステムの形に近いもの、`npm.test.ts`(npm/JSR)、`crates.test.ts`(Cargo)、`moonbit.test.ts`(MoonBit)、`go.test.ts`(Go)、`rubygems.test.ts`(Ruby)、`composer.test.ts`(Composer)、`pypi.test.ts`(Python)のいずれかに倣ってください。Integrationテストが必要になるのは、実際のVS Codeホスト(アクティベーション、`vscode.workspace.fs`、実際の設定)に本当に依存する挙動を検証する場合だけです。各テストスイートは [`test/fixtures/workspace/`](test/fixtures/workspace/)、[`test/fixtures/cargo-workspace/`](test/fixtures/cargo-workspace/)、[`test/fixtures/moonbit-workspace/`](test/fixtures/moonbit-workspace/)、[`test/fixtures/go-workspace/`](test/fixtures/go-workspace/)、[`test/fixtures/ruby-workspace/`](test/fixtures/ruby-workspace/)、[`test/fixtures/composer-workspace/`](test/fixtures/composer-workspace/) のフィクスチャを共通で使っています。
 
 ## リリース
 

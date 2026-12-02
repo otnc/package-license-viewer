@@ -26,8 +26,8 @@
     },
     "packageLicenseViewer.format": {
       "description": {
-        "en": "Template for the annotation text. Placeholders: `${license}`, `${version}`, `${name}`, `${source}`, `${nodeEngine}`, `${rubyVersion}`, `${rustVersion}`, `${goVersion}`, `${phpVersion}`.",
-        "ja": "注釈のテンプレート。使えるプレースホルダーは `${license}`、`${version}`、`${name}`、`${source}`、`${nodeEngine}`、`${rubyVersion}`、`${rustVersion}`、`${goVersion}`、`${phpVersion}` です。"
+        "en": "Template for the annotation text. Placeholders: `${license}`, `${version}`, `${name}`, `${source}`, `${nodeEngine}`, `${rubyVersion}`, `${rustVersion}`, `${goVersion}`, `${phpVersion}`, `${pythonVersion}`.",
+        "ja": "注釈のテンプレート。使えるプレースホルダーは `${license}`、`${version}`、`${name}`、`${source}`、`${nodeEngine}`、`${rubyVersion}`、`${rustVersion}`、`${goVersion}`、`${phpVersion}`、`${pythonVersion}` です。"
       }
     },
     "packageLicenseViewer.showResolvedVersion": {
@@ -64,6 +64,12 @@
       "description": {
         "en": "Append a package's `require.php` constraint, when it has one, e.g. `MIT (PHP: >=8.1)`.",
         "ja": "パッケージに `require.php` の指定があれば後ろに付けます(例: `MIT (PHP: >=8.1)`)。"
+      }
+    },
+    "packageLicenseViewer.showPythonVersion": {
+      "description": {
+        "en": "Append a release's `Requires-Python`, when it has one, e.g. `MIT (Python: >=3.9)`.",
+        "ja": "リリースに `Requires-Python` の指定があれば後ろに付けます(例: `MIT (Python: >=3.9)`)。"
       }
     },
     "packageLicenseViewer.unknownText": {
@@ -254,6 +260,24 @@
       "description": {
         "en": "Allow Packagist requests. When disabled, installed packages, `composer.lock` and existing cached metadata are still used.",
         "ja": "Packagist へのリクエストを許可します。無効にしても、インストール済みのパッケージ、`composer.lock`、キャッシュ済みのメタデータは使います。"
+      }
+    },
+    "packageLicenseViewer.pypi.enabled": {
+      "description": {
+        "en": "Annotate the dependencies declared in `pyproject.toml`, `requirements*.txt` and `Pipfile`.",
+        "ja": "`pyproject.toml`、`requirements*.txt`、`Pipfile` で宣言された依存関係に注釈を表示します。"
+      }
+    },
+    "packageLicenseViewer.pypi.useLockfiles": {
+      "description": {
+        "en": "Use a uniquely matching version from `uv.lock`, `poetry.lock`, `pdm.lock`, `pylock.toml` or `Pipfile.lock` when the package is not installed in the project's virtual environment.",
+        "ja": "プロジェクトの仮想環境にパッケージがインストールされていないとき、`uv.lock`、`poetry.lock`、`pdm.lock`、`pylock.toml`、`Pipfile.lock` に一致するバージョンが1つだけあれば、そのバージョンを使います。"
+      }
+    },
+    "packageLicenseViewer.pypi.useRegistry": {
+      "description": {
+        "en": "Allow PyPI requests. When disabled, packages installed in `.venv` or `venv` and existing cached metadata are still used.",
+        "ja": "PyPI へのリクエストを許可します。無効にしても、`.venv` や `venv` にインストール済みのパッケージとキャッシュ済みのメタデータは使います。"
       }
     }
   }
