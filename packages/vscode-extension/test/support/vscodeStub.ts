@@ -137,6 +137,9 @@ export const workspace = {
     async stat(): Promise<{ size: number }> {
       throw new Error("not stubbed");
     },
+    async readDirectory(): Promise<[string, number][]> {
+      throw new Error("not stubbed");
+    },
   },
 };
 

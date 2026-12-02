@@ -38,7 +38,14 @@
     "bundler",
     "php",
     "composer",
-    "packagist"
+    "packagist",
+    "python",
+    "pypi",
+    "pip",
+    "uv",
+    "poetry",
+    "pdm",
+    "pipenv"
   ],
   "icon": "images/icon.png",
   "repository": {
@@ -56,6 +63,7 @@
     "onLanguage:toml",
     "onLanguage:go.mod",
     "onLanguage:ruby",
+    "onLanguage:pip-requirements",
     "workspaceContains:**/package.json",
     "workspaceContains:**/deno.json",
     "workspaceContains:**/deno.jsonc",
@@ -69,7 +77,11 @@
     "workspaceContains:**/go.mod",
     "workspaceContains:**/Gemfile",
     "workspaceContains:**/*.gemspec",
-    "workspaceContains:**/composer.json"
+    "workspaceContains:**/composer.json",
+    "workspaceContains:**/pyproject.toml",
+    "workspaceContains:**/requirements*.txt",
+    "workspaceContains:**/requirements/*.txt",
+    "workspaceContains:**/Pipfile"
   ],
   "contributes": {
     "commands": [
@@ -97,7 +109,7 @@
         "packageLicenseViewer.format": {
           "type": "string",
           "default": "${license}",
-          "markdownDescription": "Template for the inline annotation. Placeholders: `${license}`, `${version}`, `${name}`, `${source}`, `${nodeEngine}`, `${rubyVersion}`, `${rustVersion}`, `${goVersion}`, `${phpVersion}`."
+          "markdownDescription": "Template for the inline annotation. Placeholders: `${license}`, `${version}`, `${name}`, `${source}`, `${nodeEngine}`, `${rubyVersion}`, `${rustVersion}`, `${goVersion}`, `${phpVersion}`, `${pythonVersion}`."
         },
         "packageLicenseViewer.showResolvedVersion": {
           "type": "boolean",
@@ -128,6 +140,11 @@
           "type": "boolean",
           "default": true,
           "markdownDescription": "Append a package's declared `require.php` constraint to the annotation, when it has one (e.g. `MIT (PHP: >=8.1)`)."
+        },
+        "packageLicenseViewer.showPythonVersion": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Append a release's declared `Requires-Python` to the annotation, when it has one (e.g. `MIT (Python: >=3.9)`)."
         },
         "packageLicenseViewer.unknownText": {
           "type": "string",
@@ -295,6 +312,21 @@
           "type": "boolean",
           "default": true,
           "markdownDescription": "Allow Packagist requests. When disabled, installed packages, `composer.lock` and existing cached metadata are still used."
+        },
+        "packageLicenseViewer.pypi.enabled": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Enable license annotations for Python manifests (`pyproject.toml`, `requirements*.txt` and `Pipfile`)."
+        },
+        "packageLicenseViewer.pypi.useLockfiles": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Use a uniquely matching version from `uv.lock`, `poetry.lock`, `pdm.lock`, `pylock.toml` or `Pipfile.lock` when the package is not installed in the project's virtual environment."
+        },
+        "packageLicenseViewer.pypi.useRegistry": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Allow PyPI requests. When disabled, packages installed in `.venv` or `venv` and existing cached metadata are still used."
         }
       }
     }

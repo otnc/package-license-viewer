@@ -38,7 +38,7 @@ Hover an annotation to see the resolved version, where the information came from
 | MoonBit | ✅ | ❌ | moon | [@Allianaab2m](https://github.com/Allianaab2m) | `moon.mod` / `moon.mod.json` resolved against `.mooncakes`, the local registry index and mooncakes.io; no local `moon` install needed |
 | Ruby | ✅ | ✅ | bundler, gem | [@muse-chan](https://github.com/muse-chan) | `Gemfile` and `*.gemspec` declarations resolved against rubygems.org / `Gemfile.lock`; no local Ruby install needed |
 | PHP | ✅ | ✅ | Composer | [@v420v](https://github.com/v420v) | `composer.json` requirements resolved against `vendor/` / `composer.lock` / Packagist; no local PHP or Composer install needed |
-| Python | ❌ | ❌ | pip, uv, poetry |  | Planned ([Issue #14](https://github.com/otnc/package-license-viewer/issues/14)) |
+| Python | ✅ | ✅ | pip, uv, Poetry, PDM, Pipenv | [@otnc](https://github.com/otnc) | `pyproject.toml`, `requirements*.txt` and `Pipfile` declarations resolved against `.venv`, the lockfile (`uv.lock`, `poetry.lock`, `pdm.lock`, `pylock.toml` or `Pipfile.lock`) and PyPI; no local Python install needed |
 | Your language? |  |  |  |  | Not listed? Support for more languages is welcome. Open an [issue](https://github.com/otnc/package-license-viewer/issues) or a pull request (see [CONTRIBUTING.md](CONTRIBUTING.md#adding-another-ecosystem)). |
 
 See [docs/resolution-details.md](docs/resolution-details.md) for how each language resolves a license, notes for each package manager, and known cases where the registry has no license data (such as JSR).
@@ -80,13 +80,14 @@ Node.js 22 or later and npm must be on `$PATH`. The plugin builds the language s
 | Setting | Default | Description |
 | --- | --- | --- |
 | `packageLicenseViewer.enabled` | `true` | Show inline license annotations. |
-| `packageLicenseViewer.format` | `${license}` | Template for the annotation text. Placeholders: `${license}`, `${version}`, `${name}`, `${source}`, `${nodeEngine}`, `${rubyVersion}`, `${rustVersion}`, `${goVersion}`, `${phpVersion}`. |
+| `packageLicenseViewer.format` | `${license}` | Template for the annotation text. Placeholders: `${license}`, `${version}`, `${name}`, `${source}`, `${nodeEngine}`, `${rubyVersion}`, `${rustVersion}`, `${goVersion}`, `${phpVersion}`, `${pythonVersion}`. |
 | `packageLicenseViewer.showResolvedVersion` | `false` | Append the resolved version, e.g. `MIT · 4.17.21`. |
 | `packageLicenseViewer.showNodeEngine` | `true` | Append the package's `engines.node` range, when it has one, e.g. `MIT (Node: >=20)`. |
 | `packageLicenseViewer.showRubyVersion` | `true` | Append a gem's `required_ruby_version` range, when it has one, e.g. `MIT (Ruby: >=3.0)`. |
 | `packageLicenseViewer.showRustVersion` | `true` | Append a crate's `rust-version` (MSRV), when it has one, e.g. `MIT (Rust: >=1.56)`. |
 | `packageLicenseViewer.showGoVersion` | `true` | Append a module version's `go` directive, when it has one, e.g. `MIT (Go: >=1.21)`. |
 | `packageLicenseViewer.showPhpVersion` | `true` | Append a package's `require.php` constraint, when it has one, e.g. `MIT (PHP: >=8.1)`. |
+| `packageLicenseViewer.showPythonVersion` | `true` | Append a release's `Requires-Python`, when it has one, e.g. `MIT (Python: >=3.9)`. |
 | `packageLicenseViewer.unknownText` | `""` | Text shown when the license is unknown. Leave it empty to show nothing. |
 | `packageLicenseViewer.annotationColor` | `editorCodeLens.foreground` | Color of the annotation except the license part: a theme color ID or a CSS color such as `#88888899`. |
 | `packageLicenseViewer.licenseColor` | `charts.green` | Color of the license part of the annotation: a theme color ID or a CSS color. |
@@ -118,6 +119,9 @@ Node.js 22 or later and npm must be on `$PATH`. The plugin builds the language s
 | `packageLicenseViewer.composer.enabled` | `true` | Annotate the `require` and `require-dev` sections of `composer.json`. |
 | `packageLicenseViewer.composer.useLockfiles` | `true` | Read `composer.lock` for the locked version and its license when nothing is installed under `vendor/`. |
 | `packageLicenseViewer.composer.useRegistry` | `true` | Allow Packagist requests. When disabled, installed packages, `composer.lock` and existing cached metadata are still used. |
+| `packageLicenseViewer.pypi.enabled` | `true` | Annotate the dependencies declared in `pyproject.toml`, `requirements*.txt` and `Pipfile`. |
+| `packageLicenseViewer.pypi.useLockfiles` | `true` | Use a uniquely matching version from `uv.lock`, `poetry.lock`, `pdm.lock`, `pylock.toml` or `Pipfile.lock` when the package is not installed in the project's virtual environment. |
+| `packageLicenseViewer.pypi.useRegistry` | `true` | Allow PyPI requests. When disabled, packages installed in `.venv` or `venv` and existing cached metadata are still used. |
 
 ## Command line and CI
 

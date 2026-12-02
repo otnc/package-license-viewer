@@ -112,13 +112,13 @@
     },
     {
       "language": "Python",
-      "support": "❌",
-      "version": "❌",
-      "managers": "pip, uv, poetry",
-      "contributor": "",
+      "support": "✅",
+      "version": "✅",
+      "managers": "pip, uv, Poetry, PDM, Pipenv",
+      "contributor": "[@otnc](https://github.com/otnc)",
       "notes": {
-        "en": "Planned ([Issue #14](https://github.com/otnc/package-license-viewer/issues/14))",
-        "ja": "対応予定([Issue #14](https://github.com/otnc/package-license-viewer/issues/14))"
+        "en": "`pyproject.toml`, `requirements*.txt` and `Pipfile` declarations resolved against `.venv`, the lockfile (`uv.lock`, `poetry.lock`, `pdm.lock`, `pylock.toml` or `Pipfile.lock`) and PyPI; no local Python install needed",
+        "ja": "`pyproject.toml`、`requirements*.txt`、`Pipfile` の宣言を `.venv`、ロックファイル(`uv.lock`、`poetry.lock`、`pdm.lock`、`pylock.toml`、`Pipfile.lock`)、PyPI の順に解決。Python のインストールは不要"
       }
     },
     {

@@ -167,6 +167,11 @@ function M.setup()
       "go.mod",
       "Gemfile",
       "*.gemspec",
+      "pyproject.toml",
+      "*requirements*.txt",
+      "*requirements*.in",
+      "*/requirements/*.txt",
+      "Pipfile",
     },
     callback = function(args)
       M.attach(args.buf)

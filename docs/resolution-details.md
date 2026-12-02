@@ -14,6 +14,9 @@ This page describes how each supported ecosystem resolves a license. For a quick
 | `Gemfile` | `gem` calls, in and out of `group` blocks |
 | `*.gemspec` | `add_dependency`, `add_runtime_dependency`, `add_development_dependency` |
 | `composer.json` | `require` and `require-dev`; platform packages (`php`, `ext-*`, `lib-*`, `composer-*-api`) are skipped |
+| `pyproject.toml` | `[project]` `dependencies` and `optional-dependencies`, `[dependency-groups]`, `[build-system]` `requires`, `[tool.poetry]` dependency tables (main, `dev-dependencies` and every group), `[tool.pdm]` and `[tool.uv]` dev dependencies |
+| `requirements*.txt`, `requirements*.in`, `requirements/*.txt` | one PEP 508 requirement per line; options, `-r`/`-c` includes, paths and URLs are skipped |
+| `Pipfile` | `[packages]`, `[dev-packages]` and any other category table |
 
 ## npm / JSR
 
@@ -177,3 +180,34 @@ Version constraints are interpreted exactly as `composer/semver` does, independe
 The hover title links to `https://packagist.org/packages/<vendor>/<name>#<version>` only for a package known to come from Packagist — a p2 answer, or a lock/installed record whose `notification-url` is Packagist's. A package from a `path`, `vcs` or private repository keeps its license but gets no link. Packagist's p2 files are static CDN JSON; they are fetched in parallel under `maxConcurrentRequests`, the expanded version list is cached, a miss is not, and an HTTP 429 pauses every request for a minute without retrying. Private repositories (Private Packagist, Satis, `vcs`/`path` repositories) are never contacted; a manifest whose `repositories` sets `"packagist.org": false` sends nothing to Packagist at all.
 
 No PHP or Composer installation is required. The extension never runs `composer`, reads `~/.composer`, or opens license files, and it does not resolve dependency graphs. Setting `composer.useRegistry` to `false` stops requests while still using `vendor/`, `composer.lock` and cached answers, and `composer.useLockfiles` to `false` ignores `composer.lock`.
+
+## Python
+
+```toml
+# pyproject.toml
+[project]
+dependencies = [
+  "requests>=2.31", # Apache-2.0
+  "packaging", # Apache-2.0 OR BSD-2-Clause
+  "mylib @ git+https://github.com/example/mylib", # (nothing unless it is installed in .venv)
+]
+
+[dependency-groups]
+dev = ["pytest>=8"] # MIT
+```
+
+Comments above illustrate annotations, not changes the extension writes to files. `pyproject.toml` is read from its TOML syntax tree: the PEP 621 `[project]` dependencies and optional dependencies, PEP 735 `[dependency-groups]`, `[build-system] requires`, `[tool.pdm.dev-dependencies]`, `[tool.uv] dev-dependencies`, and Poetry's `[tool.poetry]` dependency tables (the `python` entry is skipped). `requirements*.txt` and `requirements*.in` files, and any `.txt` or `.in` file inside a `requirements/` directory, are read one requirement per line, with `\` continuations and `#` comments handled and option lines (`-r`, `-c`, `-e`, `--hash`, …) skipped. A `Pipfile` is read table by table, every category but `[source]`, `[requires]`, `[pipenv]` and `[scripts]`. Requirements are parsed as PEP 508: extras and environment markers are dropped, so a dependency is annotated whatever environment it applies to, and names are compared in their PEP 503 normalized form.
+
+The lookup path is:
+
+1. Look for the project's virtual environment: the nearest `.venv` or `venv` holding a `pyvenv.cfg`, in the manifest's directory or above it (a uv workspace keeps one environment at its root). The `METADATA` of each `*.dist-info` in its `site-packages` (`Lib/site-packages` on Windows, `lib/python3.X/site-packages` elsewhere) carries the installed version and license, so a hit needs no network at all.
+2. Otherwise look for a lockfile beside the manifest — for `pyproject.toml`, `uv.lock` (searched upward to the uv workspace root), then `poetry.lock`, `pdm.lock` and `pylock.toml`; for a `Pipfile`, `Pipfile.lock` — for exactly one locked version that satisfies the constraint. A lockfile carries no license, so that version's metadata is then fetched from PyPI (`https://pypi.org/pypi/<name>/<version>/json`).
+3. Otherwise ask PyPI. A lone `==` pin is fetched directly, and PEP 592 lets it select a yanked release. Any other constraint reads the project's release list (`https://pypi.org/pypi/<name>/json`), drops releases with no files and yanked releases, and picks the highest one the constraint allows under PEP 440's prerelease rule: a prerelease counts only when the constraint names one or no final release matches. That response also describes the latest release, so a range the latest release satisfies costs one request.
+
+An installed or locked version is used only if it still satisfies the constraint written in the manifest; a stale lock falls through to the next step instead of reporting a version the manifest no longer asks for. Constraints follow PEP 440 as the `packaging` library implements it, including `~=`, `==1.*`, `===`, epochs and local versions. Poetry's own forms are translated the way poetry-core does: `^1.2.3` means `>=1.2.3,<2.0.0`, `^0.2.3` means `>=0.2.3,<0.3.0`, `~1.2.3` means `>=1.2.3,<1.3.0`, a bare `1.2.3` means `==1.2.3`, and `||` separates alternatives.
+
+The license is the first of these that a release declares: a PEP 639 `License-Expression`; its license classifiers, when every one maps to a single SPDX identifier (several are joined with `OR`, as a project lists every license it may be used under); the free-text `License` field, when it is one short line rather than the whole license text; and finally the classifier names as written, so an ambiguous one such as `BSD License` is shown instead of guessed. A release declaring none of these shows as unknown. The release's `Requires-Python` is shown after the license the way npm shows `engines.node`. The hover title links to `https://pypi.org/project/<name>/<version>/`.
+
+A requirement from a URL, path or VCS checkout — `name @ url`, a `[tool.uv.sources]` entry with `git`, `path`, `url` or `workspace`, Poetry's `git`/`path`/`url`, a Pipfile's `git`/`path`/`file` — is annotated only from step 1, without a PyPI link, and skipped otherwise. When a custom package index is configured, names are not sent to PyPI: a non-explicit `[[tool.uv.index]]` or `index-url`/`extra-index-url`, a Poetry source without `priority = "explicit"`, a PDM source, a `requirements*.txt` `--index-url`/`--extra-index-url` pointing elsewhere, or a Pipfile package whose source is not PyPI. Such a package still resolves from step 1, and from step 2 when the lockfile records that it came from PyPI; `uv.lock`, `poetry.lock`, `Pipfile.lock` and `pylock.toml` (for entries with `index`) record that, `pdm.lock` does not.
+
+No Python installation is required. The extension never runs `python`, `pip`, `uv`, `poetry`, `pdm` or `pipenv`, and does not read environments outside the project — Poetry's and Pipenv's default environments under the user's cache directory, conda, or `$VIRTUAL_ENV` — so in those setups it falls back to lockfiles and PyPI. It does not resolve dependency graphs or follow `-r`/`-c` includes; `setup.py`, `setup.cfg` and conda's `environment.yml` are not read. Setting `pypi.useRegistry` to `false` stops requests while still using `.venv`, lockfile pins with cached answers, and `pypi.useLockfiles` to `false` ignores lockfiles.

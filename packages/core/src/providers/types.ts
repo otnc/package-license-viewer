@@ -36,6 +36,8 @@ export interface UriLike {
 export interface FileSystemLike {
   readFile(uri: UriLike): Promise<Uint8Array>;
   stat(uri: UriLike): Promise<{ readonly size: number }>;
+  /** The names of a directory's entries. Only needed where a name cannot be computed, such as a `site-packages` `*.dist-info` directory, whose name carries the version. */
+  readDirectory(uri: UriLike): Promise<readonly string[]>;
 }
 
 /**
@@ -102,6 +104,8 @@ export interface LicenseInfo {
   readonly goVersion?: string;
   /** The package's declared `require.php` constraint, e.g. `>=8.1`, shown right after the license */
   readonly phpVersion?: string;
+  /** The release's declared `Requires-Python`, e.g. `>=3.9`, shown right after the license */
+  readonly pythonVersion?: string;
   /**
    * The exact name to look this package up as on npmjs.org, when it really is one — e.g. the alias target of an `npm:` specifier, not the local package.json key. Left unset for JSR packages: they are never published to npmjs.org under their JSR or npm-compatibility name, so a link there would 404. Used to link the hover title to `https://www.npmjs.com/package/<name>/v/<version>`.
    */

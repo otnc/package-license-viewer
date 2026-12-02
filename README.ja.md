@@ -38,7 +38,7 @@
 | MoonBit | ✅ | ❌ | moon | [@Allianaab2m](https://github.com/Allianaab2m) | `moon.mod` / `moon.mod.json` を `.mooncakes`、ローカルのレジストリインデックス、mooncakes.io の順に解決。`moon` のインストールは不要 |
 | Ruby | ✅ | ✅ | bundler, gem | [@muse-chan](https://github.com/muse-chan) | `Gemfile` と `*.gemspec` の宣言を rubygems.org と `Gemfile.lock` から解決。Ruby のインストールは不要 |
 | PHP | ✅ | ✅ | Composer | [@v420v](https://github.com/v420v) | `composer.json` の `require` を `vendor/`、`composer.lock`、Packagist の順に解決。PHP と Composer のインストールは不要 |
-| Python | ❌ | ❌ | pip, uv, poetry |  | 対応予定([Issue #14](https://github.com/otnc/package-license-viewer/issues/14)) |
+| Python | ✅ | ✅ | pip, uv, Poetry, PDM, Pipenv | [@otnc](https://github.com/otnc) | `pyproject.toml`、`requirements*.txt`、`Pipfile` の宣言を `.venv`、ロックファイル(`uv.lock`、`poetry.lock`、`pdm.lock`、`pylock.toml`、`Pipfile.lock`)、PyPI の順に解決。Python のインストールは不要 |
 | あなたの言語? |  |  |  |  | ここにない言語の対応も歓迎します。[Issue](https://github.com/otnc/package-license-viewer/issues) かプルリクエストを送ってください([CONTRIBUTING.md](CONTRIBUTING.md#adding-another-ecosystem) を参照)。 |
 
 言語ごとのライセンスの解決方法、パッケージマネージャーごとの注意点、JSR のようにレジストリにライセンス情報がない既知のケースは、[docs/resolution-details.md](docs/resolution-details.md) を参照してください(英語のみ)。
@@ -80,13 +80,14 @@ Vim/Neovim プラグインはリポジトリの直下にあるので、どのプ
 | 設定 | デフォルト値 | 説明 |
 | --- | --- | --- |
 | `packageLicenseViewer.enabled` | `true` | インラインのライセンス注釈を表示します。 |
-| `packageLicenseViewer.format` | `${license}` | 注釈のテンプレート。使えるプレースホルダーは `${license}`、`${version}`、`${name}`、`${source}`、`${nodeEngine}`、`${rubyVersion}`、`${rustVersion}`、`${goVersion}`、`${phpVersion}` です。 |
+| `packageLicenseViewer.format` | `${license}` | 注釈のテンプレート。使えるプレースホルダーは `${license}`、`${version}`、`${name}`、`${source}`、`${nodeEngine}`、`${rubyVersion}`、`${rustVersion}`、`${goVersion}`、`${phpVersion}`、`${pythonVersion}` です。 |
 | `packageLicenseViewer.showResolvedVersion` | `false` | 解決したバージョンを後ろに付けます(例: `MIT · 4.17.21`)。 |
 | `packageLicenseViewer.showNodeEngine` | `true` | パッケージに `engines.node` の指定があれば後ろに付けます(例: `MIT (Node: >=20)`)。 |
 | `packageLicenseViewer.showRubyVersion` | `true` | gem に `required_ruby_version` の指定があれば後ろに付けます(例: `MIT (Ruby: >=3.0)`)。 |
 | `packageLicenseViewer.showRustVersion` | `true` | crate に `rust-version` (MSRV) の指定があれば後ろに付けます(例: `MIT (Rust: >=1.56)`)。 |
 | `packageLicenseViewer.showGoVersion` | `true` | モジュールのそのバージョンに `go` ディレクティブがあれば後ろに付けます(例: `MIT (Go: >=1.21)`)。 |
 | `packageLicenseViewer.showPhpVersion` | `true` | パッケージに `require.php` の指定があれば後ろに付けます(例: `MIT (PHP: >=8.1)`)。 |
+| `packageLicenseViewer.showPythonVersion` | `true` | リリースに `Requires-Python` の指定があれば後ろに付けます(例: `MIT (Python: >=3.9)`)。 |
 | `packageLicenseViewer.unknownText` | `""` | ライセンスが不明なときに表示するテキスト。空にすると何も表示しません。 |
 | `packageLicenseViewer.annotationColor` | `editorCodeLens.foreground` | 注釈のうちライセンス以外の部分の色。テーマカラーの ID か、`#88888899` のような CSS の色を指定します。 |
 | `packageLicenseViewer.licenseColor` | `charts.green` | 注釈のライセンス部分の色。テーマカラーの ID か CSS の色を指定します。 |
@@ -118,6 +119,9 @@ Vim/Neovim プラグインはリポジトリの直下にあるので、どのプ
 | `packageLicenseViewer.composer.enabled` | `true` | `composer.json` の `require` と `require-dev` に注釈を表示します。 |
 | `packageLicenseViewer.composer.useLockfiles` | `true` | `vendor/` に何もインストールされていないとき、`composer.lock` からロックされたバージョンとライセンスを読みます。 |
 | `packageLicenseViewer.composer.useRegistry` | `true` | Packagist へのリクエストを許可します。無効にしても、インストール済みのパッケージ、`composer.lock`、キャッシュ済みのメタデータは使います。 |
+| `packageLicenseViewer.pypi.enabled` | `true` | `pyproject.toml`、`requirements*.txt`、`Pipfile` で宣言された依存関係に注釈を表示します。 |
+| `packageLicenseViewer.pypi.useLockfiles` | `true` | プロジェクトの仮想環境にパッケージがインストールされていないとき、`uv.lock`、`poetry.lock`、`pdm.lock`、`pylock.toml`、`Pipfile.lock` に一致するバージョンが1つだけあれば、そのバージョンを使います。 |
+| `packageLicenseViewer.pypi.useRegistry` | `true` | PyPI へのリクエストを許可します。無効にしても、`.venv` や `venv` にインストール済みのパッケージとキャッシュ済みのメタデータは使います。 |
 
 ## CLI と CI
 

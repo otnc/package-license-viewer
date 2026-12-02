@@ -60,6 +60,16 @@ export function fakeHost(files: Record<string, string> | Map<string, string> = {
       if (text === undefined) throw notFound();
       return { size: new TextEncoder().encode(text).length };
     },
+    // A directory exists exactly when some file lies under it
+    async readDirectory(uri) {
+      const prefix = uri.path.replace(/\/+$/, "") + "/";
+      const names = new Set<string>();
+      for (const path of map.keys()) {
+        if (path.startsWith(prefix)) names.add(path.slice(prefix.length).split("/")[0]);
+      }
+      if (names.size === 0) throw notFound();
+      return [...names];
+    },
   };
   return { fs, parseUri };
 }
