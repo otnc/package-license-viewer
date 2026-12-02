@@ -1,5 +1,32 @@
 # Change Log
 
+## [1.0.0]
+
+### Added
+
+- Add a Composer version-constraint engine with composer/semver oracles
+- Parse composer.json requirements and manifest settings
+- Decode Composer package records with alias-aware satisfaction
+- Read Composer installed.json and composer.lock
+- Add a Packagist p2 client with minified-metadata expansion
+- Show a package's PHP requirement after the license
+- Add Composer (PHP) license provider
+- Enhance release workflow to support Open VSX publishing
+- Add CLI for license reporting and linting with caching support
+- ホバーに Repository リンクを追加する
+- Load custom license providers in the CLI with --provider
+- Add Python support for pip, uv, Poetry, PDM and Pipenv
+
+
+### Changed
+
+- Package license viewer plugin for Neovim and Vim
+
+
+### Fixed
+
+- Describe Composer hover sources as vendor/ and composer.lock, and list Composer in the docs tables
+
 ## [0.8.0]
 
 ### Added
