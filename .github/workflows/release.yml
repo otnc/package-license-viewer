@@ -30,10 +30,10 @@ jobs:
     env:
       VSCE_PAT: ${{ secrets.VSCE_PAT }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -78,7 +78,7 @@ jobs:
       - name: Package extension
         run: npm run package -w package-license-viewer -- --out "../../${{ steps.bump.outputs.vsix }}"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: vsix
           path: ${{ steps.bump.outputs.vsix }}
@@ -141,12 +141,12 @@ jobs:
     env:
       OVSX_PAT: ${{ secrets.OVSX_PAT }}
     steps:
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         if: ${{ env.OVSX_PAT != '' }}
         with:
           node-version: 22
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         if: ${{ env.OVSX_PAT != '' }}
         with:
           name: vsix
