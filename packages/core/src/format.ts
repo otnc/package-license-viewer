@@ -39,7 +39,8 @@ export function formatAnnotationSegments(
     .replace(/\$\{rubyVersion\}/g, info.rubyVersion ?? "")
     .replace(/\$\{rustVersion\}/g, info.rustVersion ?? "")
     .replace(/\$\{goVersion\}/g, info.goVersion ?? "")
-    .replace(/\$\{phpVersion\}/g, info.phpVersion ?? "");
+    .replace(/\$\{phpVersion\}/g, info.phpVersion ?? "")
+    .replace(/\$\{pythonVersion\}/g, info.pythonVersion ?? "");
 
   const marker = "${license}";
   const markerIndex = template.indexOf(marker);
@@ -78,6 +79,14 @@ export function formatAnnotationSegments(
 
   if (config.showPhpVersion && info.phpVersion && !config.format.includes("${phpVersion}")) {
     after += ` (PHP: ${info.phpVersion})`;
+  }
+
+  if (
+    config.showPythonVersion &&
+    info.pythonVersion &&
+    !config.format.includes("${pythonVersion}")
+  ) {
+    after += ` (Python: ${info.pythonVersion})`;
   }
 
   // Trim only the outer edges — a leading/trailing space right next to the license value (as in "${name}: ${license}") is intentional and must survive.
@@ -148,6 +157,10 @@ export function buildHover(
 
   if (info.phpVersion) {
     lines.push(`PHP: \`${info.phpVersion}\``);
+  }
+
+  if (info.pythonVersion) {
+    lines.push(`Python: \`${info.pythonVersion}\``);
   }
 
   lines.push(`Resolved from: ${describeSource(info)}`);

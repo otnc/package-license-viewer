@@ -5,6 +5,7 @@ import { GoLicenseProvider } from "./go";
 import { JsrLicenseProvider } from "./jsr";
 import { MoonbitLicenseProvider } from "./moonbit";
 import { NpmLicenseProvider } from "./npm";
+import { PypiLicenseProvider } from "./pypi";
 import { RubyGemsLicenseProvider } from "./rubygems";
 import type { LicenseProvider, ProviderHost, TextDocumentLike } from "./types";
 
@@ -16,14 +17,13 @@ export { GoLicenseProvider } from "./go";
 export { JsrLicenseProvider } from "./jsr";
 export { MoonbitLicenseProvider } from "./moonbit";
 export { NpmLicenseProvider } from "./npm";
+export { PypiLicenseProvider } from "./pypi";
 export { RubyGemsLicenseProvider } from "./rubygems";
 
 /**
  * Build the set of providers.
 
- * To support another ecosystem, implement `LicenseProvider` and add it to this array — no other file needs to change. For example:
- *   new PypiLicenseProvider(cache, host)   // requirements.txt / pyproject.toml
- * Remember to add the language to `activationEvents` in package.json as well.
+ * To support another ecosystem, implement `LicenseProvider` and add it to this array — no other file needs to change. Remember to add the language to `activationEvents` in package.json as well.
  */
 export function createProviders(cache: LicenseCache, host: ProviderHost): LicenseProvider[] {
   return [
@@ -34,6 +34,7 @@ export function createProviders(cache: LicenseCache, host: ProviderHost): Licens
     new GoLicenseProvider(cache, host),
     new RubyGemsLicenseProvider(cache, host),
     new ComposerLicenseProvider(cache, host),
+    new PypiLicenseProvider(cache, host),
   ];
 }
 

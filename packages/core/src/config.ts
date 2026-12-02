@@ -11,6 +11,7 @@ export interface ViewerConfig {
   showRustVersion: boolean;
   showGoVersion: boolean;
   showPhpVersion: boolean;
+  showPythonVersion: boolean;
   unknownText: string;
   annotationColor: string;
   licenseColor: string;
@@ -53,6 +54,7 @@ function readConfig(scope?: vscode.ConfigurationScope): ViewerConfig {
     showRustVersion: c.get<boolean>("showRustVersion", true),
     showGoVersion: c.get<boolean>("showGoVersion", true),
     showPhpVersion: c.get<boolean>("showPhpVersion", true),
+    showPythonVersion: c.get<boolean>("showPythonVersion", true),
     unknownText: c.get<string>("unknownText", ""),
     annotationColor: c.get<string>("annotationColor", "editorCodeLens.foreground"),
     licenseColor: c.get<string>("licenseColor", "charts.green"),

@@ -1,4 +1,4 @@
-import { readFile, stat } from "node:fs/promises";
+import { readdir, readFile, stat } from "node:fs/promises";
 import type { FileSystemLike, ProviderHost, UriLike } from "@plv/core";
 
 function makeUri(scheme: string, authority: string, path: string): UriLike {
@@ -30,6 +30,9 @@ const nodeFileSystem: FileSystemLike = {
   async stat(uri: UriLike): Promise<{ size: number }> {
     const info = await stat(toFsPath(uri));
     return { size: info.size };
+  },
+  async readDirectory(uri: UriLike): Promise<string[]> {
+    return readdir(toFsPath(uri));
   },
 };
 

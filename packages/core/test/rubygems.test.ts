@@ -354,6 +354,7 @@ const FORMAT_CONFIG: ViewerConfig = {
   showRustVersion: true,
   showGoVersion: true,
   showPhpVersion: true,
+  showPythonVersion: true,
   unknownText: "",
   annotationColor: "editorCodeLens.foreground",
   licenseColor: "charts.green",

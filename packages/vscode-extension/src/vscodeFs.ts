@@ -17,6 +17,13 @@ export const vscodeFileSystem: FileSystemLike = {
       throw normalizeMissing(error);
     }
   },
+  async readDirectory(uri: UriLike): Promise<string[]> {
+    try {
+      return (await vscode.workspace.fs.readDirectory(uri as vscode.Uri)).map(([name]) => name);
+    } catch (error) {
+      throw normalizeMissing(error);
+    }
+  },
 };
 
 /** The `ProviderHost` every provider runs against inside the VS Code extension. */
