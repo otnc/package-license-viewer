@@ -1,6 +1,7 @@
 import type { LicenseCache } from "../cache";
 import { ComposerLicenseProvider } from "./composer";
 import { CratesLicenseProvider } from "./crates";
+import { EmelaLicenseProvider } from "./emela";
 import { GoLicenseProvider } from "./go";
 import { JsrLicenseProvider } from "./jsr";
 import { MoonbitLicenseProvider } from "./moonbit";
@@ -13,6 +14,7 @@ export * from "./types";
 export { ComposerLicenseProvider } from "./composer";
 export { CratesLicenseProvider } from "./crates";
 export { workspaceManifestUri } from "./crates/workspace";
+export { EmelaLicenseProvider } from "./emela";
 export { GoLicenseProvider } from "./go";
 export { JsrLicenseProvider } from "./jsr";
 export { MoonbitLicenseProvider } from "./moonbit";
@@ -35,6 +37,7 @@ export function createProviders(cache: LicenseCache, host: ProviderHost): Licens
     new RubyGemsLicenseProvider(cache, host),
     new ComposerLicenseProvider(cache, host),
     new PypiLicenseProvider(cache, host),
+    new EmelaLicenseProvider(cache, host),
   ];
 }
 
