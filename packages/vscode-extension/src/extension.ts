@@ -61,6 +61,7 @@ export function activate(context: vscode.ExtensionContext): void {
         event.affectsConfiguration(`${CONFIG_SECTION}.rubygems`) ||
         event.affectsConfiguration(`${CONFIG_SECTION}.composer`) ||
         event.affectsConfiguration(`${CONFIG_SECTION}.pypi`) ||
+        event.affectsConfiguration(`${CONFIG_SECTION}.emela`) ||
         event.affectsConfiguration(`${CONFIG_SECTION}.cacheTtlHours`)
       ) {
         annotator.invalidate();
