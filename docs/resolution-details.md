@@ -17,6 +17,7 @@ This page describes how each supported ecosystem resolves a license. For a quick
 | `pyproject.toml` | `[project]` `dependencies` and `optional-dependencies`, `[dependency-groups]`, `[build-system]` `requires`, `[tool.poetry]` dependency tables (main, `dev-dependencies` and every group), `[tool.pdm]` and `[tool.uv]` dev dependencies |
 | `requirements*.txt`, `requirements*.in`, `requirements/*.txt` | one PEP 508 requirement per line; options, `-r`/`-c` includes, paths and URLs are skipped |
 | `Pipfile` | `[packages]`, `[dev-packages]` and any other category table |
+| `Pome.toml` | `[dependencies]` and `[dev-dependencies]` |
 
 ## npm / JSR
 
@@ -211,3 +212,29 @@ The license is the first of these that a release declares: a PEP 639 `License-Ex
 A requirement from a URL, path or VCS checkout — `name @ url`, a `[tool.uv.sources]` entry with `git`, `path`, `url` or `workspace`, Poetry's `git`/`path`/`url`, a Pipfile's `git`/`path`/`file` — is annotated only from step 1, without a PyPI link, and skipped otherwise. When a custom package index is configured, names are not sent to PyPI: a non-explicit `[[tool.uv.index]]` or `index-url`/`extra-index-url`, a Poetry source without `priority = "explicit"`, a PDM source, a `requirements*.txt` `--index-url`/`--extra-index-url` pointing elsewhere, or a Pipfile package whose source is not PyPI. Such a package still resolves from step 1, and from step 2 when the lockfile records that it came from PyPI; `uv.lock`, `poetry.lock`, `Pipfile.lock` and `pylock.toml` (for entries with `index`) record that, `pdm.lock` does not.
 
 No Python installation is required. The extension never runs `python`, `pip`, `uv`, `poetry`, `pdm` or `pipenv`, and does not read environments outside the project — Poetry's and Pipenv's default environments under the user's cache directory, conda, or `$VIRTUAL_ENV` — so in those setups it falls back to lockfiles and PyPI. It does not resolve dependency graphs or follow `-r`/`-c` includes; `setup.py`, `setup.cfg` and conda's `environment.yml` are not read. Setting `pypi.useRegistry` to `false` stops requests while still using `.venv`, lockfile pins with cached answers, and `pypi.useLockfiles` to `false` ignores lockfiles.
+
+## Emela
+
+```toml
+[dependencies]
+"github.com/acme/kv" = "v0.6.0"                                        # MIT (Emela: >= 0.29.0), at v0.7.1 per Pome.lock
+"github.com/acme/http" = { version = "v1.4.0", module = "AcmeHttp" }  # MIT OR Apache-2.0
+"github.com/emela-lang/x" = "v0.2.0"                                  # (nothing: replaced by ../x)
+
+[dev-dependencies]
+"github.com/emela-lang/brix" = "v0.4.1"                               # (unknown: declares no license)
+
+[replace]
+"github.com/emela-lang/x" = { path = "../x" }
+```
+
+Comments above illustrate annotations, not changes the extension writes to files. A Pome declares its license itself, in `[pome].license` of its own `Pome.toml`, as an SPDX license expression. The value is checked for SPDX expression syntax only, as `emela` checks it: an identifier need not be on the SPDX License List, but a value that is not a string or not an expression (`"MIT/Apache"`) is treated as declaring no license, which is what the compiler does for a dependency. No license file is read.
+
+A version in `[dependencies]` is a minimum: `emela` resolves with minimal version selection. The version comes from `Pome.lock` beside the manifest when it lists the Pome, and from the requirement as written otherwise; the hover says which. That version's `Pome.toml` is then read:
+
+1. From the Pome cache (`$EMELA_POME_CACHE`, or `~/.emela/pomes`): the verified `download/<path>/@v/<version>.toml`, or the `Pome.toml` of the extracted `<path>@<version>/`. No request is made.
+2. From the Pome proxy, `<proxy>/<path>/@v/<version>.toml`, trying the proxies `EMELA_POMEPROXY` lists (`https://pomes.emela.dev` by default) in order and moving on only on 404 or 410, as `emela` does. `direct` entries are git and are not followed, and `off` stops requests. A found answer is cached; a miss is not, because the proxy ingests a new tag on first request.
+
+In both, an uppercase letter in the source path is written as `!` plus its lowercase form. The version's `emela` (its minimum compiler version) is shown after the license. A Pome matching `EMELA_POMEPRIVATE` (prefixes compared element by element) is read from the cache only and never sent to a proxy. A Pome named in `[replace]` is built from a local directory, so it is skipped. The hover title links to `https://pkgs.emela.dev/<path>` for a public github.com Pome, and the repository link to the GitHub repository, or for a directory Pome to that directory at the version's tag.
+
+No Emela installation is required. The extension never runs `emela`, uses git, or checks hashes against the sumdb. A `Pome.toml` extracted into the cache (`…/<path>@<version>/Pome.toml`) is not annotated. Setting `emela.useRegistry` to `false` stops requests while still using the Pome cache and cached answers.

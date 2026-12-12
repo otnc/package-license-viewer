@@ -122,6 +122,17 @@
       }
     },
     {
+      "language": "Emela",
+      "support": "✅",
+      "version": "✅",
+      "managers": "emela pome",
+      "contributor": "[@Allianaab2m](https://github.com/Allianaab2m)",
+      "notes": {
+        "en": "`Pome.toml` dependencies at the version `Pome.lock` pins, reading `[pome].license` from the Pome cache (`~/.emela/pomes`) and then the Pome proxy; no local Emela install needed, and Pomes matching `EMELA_POMEPRIVATE` are never looked up",
+        "ja": "`Pome.toml` の依存を `Pome.lock` が固定したバージョンで、Pome キャッシュ(`~/.emela/pomes`)、Pome プロキシの順に `[pome].license` を読んで解決。Emela のインストールは不要。`EMELA_POMEPRIVATE` に一致する Pome は問い合わせない"
+      }
+    },
+    {
       "language": {
         "en": "Your language?",
         "ja": "あなたの言語?"
