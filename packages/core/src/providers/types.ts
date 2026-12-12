@@ -106,6 +106,8 @@ export interface LicenseInfo {
   readonly phpVersion?: string;
   /** The release's declared `Requires-Python`, e.g. `>=3.9`, shown right after the license */
   readonly pythonVersion?: string;
+  /** The Pome version's declared `emela` (minimum compiler version), normalized to a range, e.g. `">= 0.29.0"`, shown right after the license */
+  readonly emelaVersion?: string;
   /**
    * The exact name to look this package up as on npmjs.org, when it really is one — e.g. the alias target of an `npm:` specifier, not the local package.json key. Left unset for JSR packages: they are never published to npmjs.org under their JSR or npm-compatibility name, so a link there would 404. Used to link the hover title to `https://www.npmjs.com/package/<name>/v/<version>`.
    */
