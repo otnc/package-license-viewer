@@ -66,18 +66,20 @@ export function parsePomeLock(text: string): ReadonlyMap<string, string> {
 /**
  * The environment the `emela` command reads, as far as resolving a license needs it.
 
- * - `EMELA_POMEPROXY`: proxies tried in order; `direct` entries are git and are not followed here, `off` disables fetching.
+ * - `EMELA_POMEPROXY`: proxies tried in order; `direct` entries are git and are not followed here, `off` disables fetching. `emela` rejects a list holding anything else (including `off` beside other entries), so nothing is requested for one.
  * - `EMELA_POMEPRIVATE`: source path prefixes, compared element by element, whose names must not be sent to a proxy.
  * - `EMELA_POME_CACHE`: where verified versions are kept, `~/.emela/pomes` by default.
  */
 export function pomeProxies(env: NodeJS.ProcessEnv = process.env): string[] {
   const value = env.EMELA_POMEPROXY ?? "https://pomes.emela.dev,direct";
   if (value.trim() === "off") return [];
-  return value
+  const entries = value
     .split(",")
     .map((entry) => entry.trim())
-    .filter((entry) => /^https?:\/\//.test(entry))
-    .map((entry) => entry.replace(/\/+$/, ""));
+    .filter((entry) => entry.length > 0);
+  const isUrl = (entry: string) => /^https?:\/\//.test(entry);
+  if (!entries.every((entry) => entry === "direct" || isUrl(entry))) return [];
+  return entries.filter(isUrl).map((entry) => entry.replace(/\/+$/, ""));
 }
 
 export function isPrivatePome(sourcePath: string, env: NodeJS.ProcessEnv = process.env): boolean {

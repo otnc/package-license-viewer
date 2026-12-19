@@ -49,12 +49,13 @@ export class EmelaLicenseProvider implements LicenseProvider {
   }
 
   parse(document: TextDocumentLike): PomeEntry[] {
-    return parsePomeManifest(document.getText());
+    return parsePomeManifest(document.getText(), document.uri.toString());
   }
 
   cacheKey(entry: DependencyEntry): string {
+    // The version comes from the `Pome.lock` beside the manifest, so the result depends on where that is
     return entry instanceof PomeEntry
-      ? `emela:${JSON.stringify([entry.name, entry.section, entry.declaration])}`
+      ? `emela:${JSON.stringify([entry.manifestUri, entry.name, entry.section, entry.declaration])}`
       : `emela:invalid:${entry.name}`;
   }
 

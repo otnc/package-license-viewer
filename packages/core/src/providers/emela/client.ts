@@ -40,7 +40,7 @@ export class PomeProxyClient {
       return { kind: "unknown", reason: "Pome proxy lookups are disabled" };
     }
     if (proxies.length === 0) {
-      return { kind: "unknown", reason: "no Pome proxy is configured (`EMELA_POMEPROXY`)" };
+      return { kind: "unknown", reason: "no usable Pome proxy in `EMELA_POMEPROXY`" };
     }
 
     const epoch = this.epoch;

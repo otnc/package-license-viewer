@@ -130,7 +130,7 @@ test("Pome.toml dependencies are read from both tables, with [replace] left unre
   ].join("\n");
 
   expect(
-    parsePomeManifest(text).map((entry) => [
+    parsePomeManifest(text, "file:///repo/Pome.toml").map((entry) => [
       entry.name,
       entry.spec,
       entry.section,
@@ -175,7 +175,7 @@ test("Pome.toml dependencies are read from both tables, with [replace] left unre
       { kind: "pome", path: "github.com/emela-lang/brix", version: "v0.4.1" },
     ],
   ]);
-  expect(parsePomeManifest("[dependencies\n")).toEqual([]);
+  expect(parsePomeManifest("[dependencies\n", "file:///repo/Pome.toml")).toEqual([]);
 });
 
 test("[pome].license is read only when it is a valid expression", () => {
@@ -241,6 +241,11 @@ test("EMELA_POMEPROXY and EMELA_POMEPRIVATE are read the way emela reads them", 
     "https://a.example",
     "http://b.example",
   ]);
+  // `emela` rejects these lists as a whole, `off` included when it is not the only entry
+  expect(pomeProxies({ EMELA_POMEPROXY: "off,https://p.example" })).toEqual([]);
+  expect(pomeProxies({ EMELA_POMEPROXY: "https://p.example,off" })).toEqual([]);
+  expect(pomeProxies({ EMELA_POMEPROXY: "https://p.example,ftp://x" })).toEqual([]);
+  expect(pomeProxies({ EMELA_POMEPROXY: "https://p.example,," })).toEqual(["https://p.example"]);
 
   const env = { EMELA_POMEPRIVATE: "github.com/acme/, git.corp.example" };
   expect(isPrivatePome("github.com/acme", env)).toBe(true);
@@ -370,6 +375,63 @@ test("Pome.lock picks the version, the cache answers first and the proxy after i
   await provider.resolve(entries[3], document, noCancel);
   await provider.resolve(entries[4], document, noCancel);
   expect(calls).toEqual(["https://pomes.emela.dev/github.com/emela-lang/missing/@v/v1.0.0.toml"]);
+  restore();
+  cache.dispose();
+});
+
+test("manifests with different Pome.lock files do not share a cache key", async () => {
+  process.env.EMELA_POME_CACHE = CACHE;
+  const name = "github.com/emela-lang/quince";
+  const lock = (version: string) =>
+    `version = 1\n[[pome]]\npath = "${name}"\nversion = "${version}"\n`;
+  const { host, restore } = mount(
+    new Map([
+      ["/a/Pome.lock", lock("v1.0.0")],
+      ["/b/Pome.lock", lock("v2.0.0")],
+      [`${CACHE}/download/${name}/@v/v1.0.0.toml`, manifest(name, "1.0.0", "MIT")],
+      [`${CACHE}/download/${name}/@v/v2.0.0.toml`, manifest(name, "2.0.0", "Apache-2.0")],
+    ])
+  );
+  const cache = makeCache();
+  const provider = new EmelaLicenseProvider(cache, host);
+  const text = `[dependencies]\n"${name}" = "v1.0.0"\n`;
+  const a = fakeDocument(text, "/a/Pome.toml");
+  const b = fakeDocument(text, "/b/Pome.toml");
+  const [entryA] = provider.parse(a);
+  const [entryB] = provider.parse(b);
+
+  expect(await provider.resolve(entryA, a, noCancel)).toMatchObject({ license: "MIT" });
+  expect(await provider.resolve(entryB, b, noCancel)).toMatchObject({ license: "Apache-2.0" });
+  expect(provider.cacheKey(entryA)).not.toBe(provider.cacheKey(entryB));
+  expect(provider.cacheKey(entryA)).toBe(provider.cacheKey(provider.parse(a)[0]));
+  restore();
+  cache.dispose();
+});
+
+test("only the source path is case-escaped, not the version", async () => {
+  process.env.EMELA_POME_CACHE = CACHE;
+  const { host, calls, restore } = mount(
+    new Map([
+      [
+        `${CACHE}/download/github.com/!acme/cached/@v/v1.0.0-RC1.toml`,
+        manifest("github.com/Acme/cached", "1.0.0-RC1", "MIT"),
+      ],
+    ])
+  );
+  const cache = makeCache();
+  const provider = new EmelaLicenseProvider(cache, host);
+  const document = fakeDocument(
+    [
+      "[dependencies]",
+      '"github.com/Acme/cached" = "v1.0.0-RC1"',
+      '"github.com/Acme/remote" = "v1.0.0-RC1"',
+    ].join("\n"),
+    "/repo/Pome.toml"
+  );
+  const [cached, remote] = provider.parse(document);
+  expect(await provider.resolve(cached, document, noCancel)).toMatchObject({ license: "MIT" });
+  await provider.resolve(remote, document, noCancel);
+  expect(calls).toEqual(["https://pomes.emela.dev/github.com/!acme/remote/@v/v1.0.0-RC1.toml"]);
   restore();
   cache.dispose();
 });

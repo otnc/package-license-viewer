@@ -19,7 +19,8 @@ export class PomeEntry implements DependencyEntry {
     readonly spec: string,
     readonly section: string,
     readonly line: number,
-    readonly declaration: PomeDeclaration
+    readonly declaration: PomeDeclaration,
+    readonly manifestUri: string
   ) {}
 }
 
@@ -32,7 +33,7 @@ export function isPomeManifestPath(path: string): boolean {
 
  * A value is a version string or a table with `version` (and an optional `module`, the local root name, which changes nothing about the license). A Pome named in `[replace]` is built from a local directory, so it is kept as an entry but left unresolved. Invalid TOML yields no entries at all, the same rule the Cargo and Python providers follow.
  */
-export function parsePomeManifest(text: string): PomeEntry[] {
+export function parsePomeManifest(text: string, manifestUri: string): PomeEntry[] {
   const toml = parseLocatedToml(text);
   if (!toml) return [];
   const replaced = new Set(record(toml.data.replace) ? Object.keys(toml.data.replace) : []);
@@ -50,7 +51,14 @@ export function parsePomeManifest(text: string): PomeEntry[] {
             ? value.version
             : undefined;
       entries.push(
-        new PomeEntry(name, version ?? "", section, line, declare(name, version, replaced))
+        new PomeEntry(
+          name,
+          version ?? "",
+          section,
+          line,
+          declare(name, version, replaced),
+          manifestUri
+        )
       );
     }
   }
