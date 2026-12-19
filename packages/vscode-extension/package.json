@@ -45,7 +45,9 @@
     "uv",
     "poetry",
     "pdm",
-    "pipenv"
+    "pipenv",
+    "emela",
+    "pome"
   ],
   "icon": "images/icon.png",
   "repository": {
@@ -81,7 +83,8 @@
     "workspaceContains:**/pyproject.toml",
     "workspaceContains:**/requirements*.txt",
     "workspaceContains:**/requirements/*.txt",
-    "workspaceContains:**/Pipfile"
+    "workspaceContains:**/Pipfile",
+    "workspaceContains:**/Pome.toml"
   ],
   "contributes": {
     "commands": [
@@ -109,7 +112,7 @@
         "packageLicenseViewer.format": {
           "type": "string",
           "default": "${license}",
-          "markdownDescription": "Template for the inline annotation. Placeholders: `${license}`, `${version}`, `${name}`, `${source}`, `${nodeEngine}`, `${rubyVersion}`, `${rustVersion}`, `${goVersion}`, `${phpVersion}`, `${pythonVersion}`."
+          "markdownDescription": "Template for the inline annotation. Placeholders: `${license}`, `${version}`, `${name}`, `${source}`, `${nodeEngine}`, `${rubyVersion}`, `${rustVersion}`, `${goVersion}`, `${phpVersion}`, `${pythonVersion}`, `${emelaVersion}`."
         },
         "packageLicenseViewer.showResolvedVersion": {
           "type": "boolean",
@@ -145,6 +148,11 @@
           "type": "boolean",
           "default": true,
           "markdownDescription": "Append a release's declared `Requires-Python` to the annotation, when it has one (e.g. `MIT (Python: >=3.9)`)."
+        },
+        "packageLicenseViewer.showEmelaVersion": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Append a Pome version's declared `emela` (minimum compiler version) to the annotation (e.g. `MIT (Emela: >= 0.29.0)`)."
         },
         "packageLicenseViewer.unknownText": {
           "type": "string",
@@ -327,6 +335,16 @@
           "type": "boolean",
           "default": true,
           "markdownDescription": "Allow PyPI requests. When disabled, packages installed in `.venv` or `venv` and existing cached metadata are still used."
+        },
+        "packageLicenseViewer.emela.enabled": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Enable license annotations for Emela Pome manifests (`Pome.toml`)."
+        },
+        "packageLicenseViewer.emela.useRegistry": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Allow Pome proxy requests (`EMELA_POMEPROXY`, `https://pomes.emela.dev` by default). Pomes matching `EMELA_POMEPRIVATE` are never looked up either way. When disabled, the Pome cache (`~/.emela/pomes`) and existing cached metadata are still used."
         }
       }
     }

@@ -92,6 +92,14 @@ A custom index decides what may be sent to PyPI. When `pyproject.toml` configure
 
 [`spec.ts`](packages/core/src/providers/pypi/spec.ts) implements PEP 440 parsing, ordering, specifiers and candidate selection, independent of every other ecosystem's ranges, and is tested against TSV oracles that `packaging` generated; [`pypi-provenance.md`](test/fixtures/lockfiles/pypi-provenance.md) says how to regenerate them and the lock fixtures, and the oracle wins over any prose description. Nothing here runs Python, pip, uv or any other tool, reads environments outside the project (Poetry's and Pipenv's cache directories, conda, `$VIRTUAL_ENV`), or follows `-r`/`-c` includes in requirements files.
 
+### Emela implementation
+
+Emela's implementation lives in [`packages/core/src/providers/emela/`](packages/core/src/providers/emela/). [`parse.ts`](packages/core/src/providers/emela/parse.ts) reads `[dependencies]` and `[dev-dependencies]` of `Pome.toml` with the shared TOML reader, and leaves a Pome named in `[replace]` unresolved. [`local.ts`](packages/core/src/providers/emela/local.ts) reads `Pome.lock` beside the manifest for the version minimal version selection settled on, and the Pome cache (`$EMELA_POME_CACHE`, `~/.emela/pomes`) for that version's verified `Pome.toml`. [`client.ts`](packages/core/src/providers/emela/client.ts) reads the same file from the Pome proxy, trying `EMELA_POMEPROXY` in order past 404 and 410.
+
+The license is `[pome].license`, the author's own declaration. [`spec.ts`](packages/core/src/providers/emela/spec.ts) checks it for SPDX expression syntax the same way `emela-pome` does (`crates/emela-pome/src/license.rs` in the compiler), and an invalid value counts as declaring none. `[pome].emela` becomes `emelaVersion`, shown like npm's `engines.node`. A Pome matching `EMELA_POMEPRIVATE` is never sent to a proxy; keep that check ahead of every network call.
+
+Nothing here runs `emela` or git, follows `direct`, or verifies hashes against the sumdb.
+
 ## Adding another ecosystem
 
 Implement `LicenseProvider`, register it, and add its activation events and settings.
@@ -199,7 +207,7 @@ Each test suite runs in the environment it exercises.
 
 [`test/fixtures/`](test/fixtures/) contains shared lockfiles and sample workspaces produced by running npm, pnpm, Yarn, and Bun.
 
-When adding a provider or changing resolution logic, add a unit test next to the existing ones in [`packages/core/test/`](packages/core/test/), following whichever of `npm.test.ts` (npm/JSR), `crates.test.ts` (Cargo), `moonbit.test.ts` (MoonBit) or `go.test.ts` (Go), `rubygems.test.ts` (Ruby), `composer.test.ts` (Composer) or `pypi.test.ts` (Python) matches your ecosystem's shape. Reach for an integration test only when the behavior genuinely needs a real VS Code host (activation, `vscode.workspace.fs`, real settings) — the suites build on the fixtures under [`test/fixtures/workspace/`](test/fixtures/workspace/), [`test/fixtures/cargo-workspace/`](test/fixtures/cargo-workspace/), [`test/fixtures/moonbit-workspace/`](test/fixtures/moonbit-workspace/), [`test/fixtures/go-workspace/`](test/fixtures/go-workspace/), [`test/fixtures/ruby-workspace/`](test/fixtures/ruby-workspace/) and [`test/fixtures/composer-workspace/`](test/fixtures/composer-workspace/).
+When adding a provider or changing resolution logic, add a unit test next to the existing ones in [`packages/core/test/`](packages/core/test/), following whichever of `npm.test.ts` (npm/JSR), `crates.test.ts` (Cargo), `moonbit.test.ts` (MoonBit) or `go.test.ts` (Go), `rubygems.test.ts` (Ruby), `composer.test.ts` (Composer), `pypi.test.ts` (Python) or `emela.test.ts` (Emela) matches your ecosystem's shape. Reach for an integration test only when the behavior genuinely needs a real VS Code host (activation, `vscode.workspace.fs`, real settings) — the suites build on the fixtures under [`test/fixtures/workspace/`](test/fixtures/workspace/), [`test/fixtures/cargo-workspace/`](test/fixtures/cargo-workspace/), [`test/fixtures/moonbit-workspace/`](test/fixtures/moonbit-workspace/), [`test/fixtures/go-workspace/`](test/fixtures/go-workspace/), [`test/fixtures/ruby-workspace/`](test/fixtures/ruby-workspace/) and [`test/fixtures/composer-workspace/`](test/fixtures/composer-workspace/).
 
 ## Releasing
 

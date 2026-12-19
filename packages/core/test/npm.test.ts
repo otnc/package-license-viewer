@@ -583,6 +583,7 @@ const BASE_CONFIG: ViewerConfig = {
   showGoVersion: true,
   showPhpVersion: true,
   showPythonVersion: true,
+  showEmelaVersion: true,
   unknownText: "",
   annotationColor: "editorCodeLens.foreground",
   licenseColor: "charts.green",

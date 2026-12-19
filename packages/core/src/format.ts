@@ -40,7 +40,8 @@ export function formatAnnotationSegments(
     .replace(/\$\{rustVersion\}/g, info.rustVersion ?? "")
     .replace(/\$\{goVersion\}/g, info.goVersion ?? "")
     .replace(/\$\{phpVersion\}/g, info.phpVersion ?? "")
-    .replace(/\$\{pythonVersion\}/g, info.pythonVersion ?? "");
+    .replace(/\$\{pythonVersion\}/g, info.pythonVersion ?? "")
+    .replace(/\$\{emelaVersion\}/g, info.emelaVersion ?? "");
 
   const marker = "${license}";
   const markerIndex = template.indexOf(marker);
@@ -87,6 +88,10 @@ export function formatAnnotationSegments(
     !config.format.includes("${pythonVersion}")
   ) {
     after += ` (Python: ${info.pythonVersion})`;
+  }
+
+  if (config.showEmelaVersion && info.emelaVersion && !config.format.includes("${emelaVersion}")) {
+    after += ` (Emela: ${info.emelaVersion})`;
   }
 
   // Trim only the outer edges — a leading/trailing space right next to the license value (as in "${name}: ${license}") is intentional and must survive.
@@ -161,6 +166,10 @@ export function buildHover(
 
   if (info.pythonVersion) {
     lines.push(`Python: \`${info.pythonVersion}\``);
+  }
+
+  if (info.emelaVersion) {
+    lines.push(`Emela: \`${info.emelaVersion}\``);
   }
 
   lines.push(`Resolved from: ${describeSource(info)}`);

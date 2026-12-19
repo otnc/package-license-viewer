@@ -26,8 +26,8 @@
     },
     "packageLicenseViewer.format": {
       "description": {
-        "en": "Template for the annotation text. Placeholders: `${license}`, `${version}`, `${name}`, `${source}`, `${nodeEngine}`, `${rubyVersion}`, `${rustVersion}`, `${goVersion}`, `${phpVersion}`, `${pythonVersion}`.",
-        "ja": "注釈のテンプレート。使えるプレースホルダーは `${license}`、`${version}`、`${name}`、`${source}`、`${nodeEngine}`、`${rubyVersion}`、`${rustVersion}`、`${goVersion}`、`${phpVersion}`、`${pythonVersion}` です。"
+        "en": "Template for the annotation text. Placeholders: `${license}`, `${version}`, `${name}`, `${source}`, `${nodeEngine}`, `${rubyVersion}`, `${rustVersion}`, `${goVersion}`, `${phpVersion}`, `${pythonVersion}`, `${emelaVersion}`.",
+        "ja": "注釈のテンプレート。使えるプレースホルダーは `${license}`、`${version}`、`${name}`、`${source}`、`${nodeEngine}`、`${rubyVersion}`、`${rustVersion}`、`${goVersion}`、`${phpVersion}`、`${pythonVersion}`、`${emelaVersion}` です。"
       }
     },
     "packageLicenseViewer.showResolvedVersion": {
@@ -70,6 +70,12 @@
       "description": {
         "en": "Append a release's `Requires-Python`, when it has one, e.g. `MIT (Python: >=3.9)`.",
         "ja": "リリースに `Requires-Python` の指定があれば後ろに付けます(例: `MIT (Python: >=3.9)`)。"
+      }
+    },
+    "packageLicenseViewer.showEmelaVersion": {
+      "description": {
+        "en": "Append a Pome version's `emela` (minimum compiler version), e.g. `MIT (Emela: >= 0.29.0)`.",
+        "ja": "Pome のそのバージョンの `emela`(必要なコンパイラの最低バージョン)を後ろに付けます(例: `MIT (Emela: >= 0.29.0)`)。"
       }
     },
     "packageLicenseViewer.unknownText": {
@@ -278,6 +284,18 @@
       "description": {
         "en": "Allow PyPI requests. When disabled, packages installed in `.venv` or `venv` and existing cached metadata are still used.",
         "ja": "PyPI へのリクエストを許可します。無効にしても、`.venv` や `venv` にインストール済みのパッケージとキャッシュ済みのメタデータは使います。"
+      }
+    },
+    "packageLicenseViewer.emela.enabled": {
+      "description": {
+        "en": "Annotate the dependencies declared in `Pome.toml`.",
+        "ja": "`Pome.toml` で宣言された依存関係に注釈を表示します。"
+      }
+    },
+    "packageLicenseViewer.emela.useRegistry": {
+      "description": {
+        "en": "Allow requests to the Pome proxy (`EMELA_POMEPROXY`, `https://pomes.emela.dev` by default). Pomes matching `EMELA_POMEPRIVATE` are never looked up either way. When disabled, the Pome cache (`~/.emela/pomes`) and existing cached metadata are still used.",
+        "ja": "Pome プロキシ（`EMELA_POMEPROXY`、既定は `https://pomes.emela.dev`）へのリクエストを許可します。`EMELA_POMEPRIVATE` に一致する Pome は、この設定に関係なく問い合わせません。無効にしても、Pome キャッシュ（`~/.emela/pomes`）とキャッシュ済みのメタデータは使います。"
       }
     }
   }

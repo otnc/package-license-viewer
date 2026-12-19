@@ -172,6 +172,7 @@ function M.setup()
       "*requirements*.in",
       "*/requirements/*.txt",
       "Pipfile",
+      "Pome.toml",
     },
     callback = function(args)
       M.attach(args.buf)
