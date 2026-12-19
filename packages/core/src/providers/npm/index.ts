@@ -30,6 +30,7 @@ const DEFAULT_SECTIONS = [
   "devDependencies",
   "peerDependencies",
   "optionalDependencies",
+  "overrides",
 ];
 
 /**

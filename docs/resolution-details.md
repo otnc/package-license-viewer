@@ -4,7 +4,7 @@ This page describes how each supported ecosystem resolves a license. For a quick
 
 | Manifest | Sections read |
 | --- | --- |
-| `package.json` | `dependencies`, `devDependencies`, `peerDependencies`, `optionalDependencies`, and any other `*Dependencies` section |
+| `package.json` | `dependencies`, `devDependencies`, `peerDependencies`, `optionalDependencies`, `overrides`, and any other `*Dependencies` section |
 | `deno.json`, `deno.jsonc`, `jsr.json`, `import_map.json` | `imports` — both `jsr:` and `npm:` specifiers |
 | `pnpm-workspace.yaml` | `catalog:` and `catalogs:` — the actual ranges a workspace catalog resolves to |
 | `Cargo.toml` | `dependencies`, `dev-dependencies`, `build-dependencies`, their target-specific forms, and `workspace.dependencies` |
