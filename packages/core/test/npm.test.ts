@@ -321,6 +321,48 @@ test("parsePackageJson reads overrides, including nested and version-qualified k
   ]);
 });
 
+test("parsePackageJson strips dist-tag qualifiers from overrides keys", () => {
+  const json = `{
+  "overrides": {
+    "lodash@latest": "^4.17.21",
+    "@babel/core@next": "7.24.0"
+  }
+}`;
+  const entries = parsePackageJson(fakeDocument(json), {
+    sections: ["overrides"],
+    autoDetectSections: false,
+  });
+  expect(entries.map((e) => `${e.name}@${e.spec}`)).toEqual([
+    "lodash@^4.17.21",
+    "@babel/core@7.24.0",
+  ]);
+});
+
+test("parsePackageJson resolves $ references in overrides to direct dependency specs", () => {
+  const json = `{
+  "dependencies": { "lodash": "^4.17.21" },
+  "overrides": { "some-pkg": { "lodash": "$lodash" } }
+}`;
+  const entries = parsePackageJson(fakeDocument(json), {
+    sections: ["overrides"],
+    autoDetectSections: false,
+  });
+  expect(entries.map((e) => `${e.name}@${e.spec}`)).toEqual(["lodash@^4.17.21"]);
+});
+
+test("parsePackageJson reads deeply nested overrides, with . naming the nearest parent", () => {
+  const json = `{
+  "overrides": {
+    "a": { "b": { ".": "1.0.0", "c": "2.0.0" } }
+  }
+}`;
+  const entries = parsePackageJson(fakeDocument(json), {
+    sections: ["overrides"],
+    autoDetectSections: false,
+  });
+  expect(entries.map((e) => `${e.name}@${e.spec}`)).toEqual(["b@1.0.0", "c@2.0.0"]);
+});
+
 test("parsePackageJson keeps working while the JSON is half-typed", () => {
   const entries = parsePackageJson(fakeDocument(`{ "dependencies": { "a": "^1.0.0", "b": `), {
     sections: ["dependencies"],
