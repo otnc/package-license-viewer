@@ -1,5 +1,21 @@
 # Change Log
 
+## [1.1.0]
+
+### Added
+
+- 依存が要求する Emela のバージョンを注釈とホバーに表示する
+- Pome.toml の [pome].license を読む Emela のライセンスプロバイダを追加する
+- Pome.toml でアクティベートし，emela.enabled と emela.useRegistry の設定を追加する
+- Vim/Neovim プラグインを Pome.toml にもアタッチする
+
+
+### Fixed
+
+- Emela の cacheKey に manifest の場所を含め，不正な EMELA_POMEPROXY では問い合わせない
+- Package.jsonのoverridesにもライセンス注釈を表示する
+- Overridesのdist-tag修飾子と$参照を解決する
+
 ## [1.0.0]
 
 ### Added
