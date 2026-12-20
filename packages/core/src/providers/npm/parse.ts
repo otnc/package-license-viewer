@@ -24,6 +24,7 @@ export function parsePackageJson(
 
   const wanted = new Set(options.sections);
   const entries: DependencyEntry[] = [];
+  const direct = directDependencySpecs(root);
 
   for (const property of root.children) {
     if (property.type !== "property" || !property.children || property.children.length < 2) {
@@ -37,7 +38,7 @@ export function parsePackageJson(
     if (!wanted.has(section) && !(options.autoDetectSections && isDependencySection(section))) {
       continue;
     }
-    collectSection(document, valueNode, section, entries);
+    collectSection(document, valueNode, section, direct, entries);
   }
 
   return entries;
@@ -52,10 +53,11 @@ function collectSection(
   document: TextDocumentLike,
   objectNode: Node,
   section: string,
+  direct: ReadonlyMap<string, string>,
   out: DependencyEntry[]
 ): void {
   if (section === "overrides") {
-    collectOverrides(document, objectNode, undefined, out);
+    collectOverrides(document, objectNode, undefined, direct, out);
     return;
   }
   for (const property of objectNode.children ?? []) {
@@ -94,6 +96,7 @@ function collectOverrides(
   document: TextDocumentLike,
   objectNode: Node,
   parentName: string | undefined,
+  direct: ReadonlyMap<string, string>,
   out: DependencyEntry[]
 ): void {
   for (const property of objectNode.children ?? []) {
@@ -110,13 +113,16 @@ function collectOverrides(
       continue;
     }
     if (valueNode.type === "object") {
-      collectOverrides(document, valueNode, name, out);
+      collectOverrides(document, valueNode, name, direct, out);
       continue;
     }
-    const spec = valueNode.value;
-    if (typeof spec !== "string") {
+    const rawSpec = valueNode.value;
+    if (typeof rawSpec !== "string") {
       continue;
     }
+    // `"$foo"` means "the version of foo this package directly depends on",
+    // so substitute that specifier before resolving.
+    const spec = rawSpec.startsWith("$") ? (direct.get(rawSpec.slice(1)) ?? rawSpec) : rawSpec;
     const line = document.positionAt(property.offset + property.length).line;
     out.push({ name, spec, section: "overrides", line });
   }
@@ -129,7 +135,35 @@ function stripVersionQualifier(key: string): string {
     return key;
   }
   const qualifier = key.slice(at + 1);
-  // Only strip when what follows the `@` looks like a version or range, so a
-  // stray `@` in a name is left alone.
-  return /^[\d^~<>=*x]/i.test(qualifier) ? key.slice(0, at) : key;
+  // A package name holds no second `@` (the scoped form is `@scope/name`), so
+  // anything after one is a qualifier: a version, a range, or a dist-tag such
+  // as `latest`. A slash means this is not that shape, so leave it alone.
+  return qualifier.length > 0 && !qualifier.includes("/") ? key.slice(0, at) : key;
+}
+
+/** Specifiers of direct dependencies, for resolving `"$name"` override values */
+function directDependencySpecs(root: Node): Map<string, string> {
+  const specs = new Map<string, string>();
+  for (const property of root.children ?? []) {
+    if (property.type !== "property" || !property.children || property.children.length < 2) {
+      continue;
+    }
+    const [keyNode, valueNode] = property.children;
+    if (
+      (keyNode.value !== "dependencies" && keyNode.value !== "devDependencies") ||
+      valueNode.type !== "object"
+    ) {
+      continue;
+    }
+    for (const dep of valueNode.children ?? []) {
+      if (dep.type !== "property" || !dep.children || dep.children.length < 2) {
+        continue;
+      }
+      const [nameNode, specNode] = dep.children;
+      if (typeof nameNode.value === "string" && typeof specNode.value === "string") {
+        specs.set(nameNode.value, specNode.value);
+      }
+    }
+  }
+  return specs;
 }
