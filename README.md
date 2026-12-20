@@ -101,7 +101,7 @@ Node.js 22 or later and npm must be on `$PATH`. The plugin builds the language s
 | `packageLicenseViewer.npm.registry` | `https://registry.npmjs.org` | Base URL of the npm registry. |
 | `packageLicenseViewer.npm.useRegistry` | `true` | Allow registry lookups. Set to `false` to stay fully offline. |
 | `packageLicenseViewer.npm.useLockfiles` | `true` | Read lockfiles to get the exact locked versions. |
-| `packageLicenseViewer.npm.sections` | 4 standard sections | Sections that are always annotated. |
+| `packageLicenseViewer.npm.sections` | 5 standard sections | Sections that are always annotated. |
 | `packageLicenseViewer.npm.autoDetectSections` | `true` | Also annotate other top-level objects whose key ends with `dependencies`. |
 | `packageLicenseViewer.npm.pnpmWorkspaceCatalogs` | `true` | Also annotate the `catalog:` and `catalogs:` sections of `pnpm-workspace.yaml`. |
 | `packageLicenseViewer.jsr.enabled` | `true` | Enable annotations for Deno manifests and import maps. |

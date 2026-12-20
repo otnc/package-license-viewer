@@ -297,6 +297,30 @@ test("parsePackageJson respects autoDetectSections", () => {
   expect(entries.map((e) => e.name)).toEqual(["lodash", "@babel/core"]);
 });
 
+// issue #51: `overrides` entries were never annotated, unlike dependencies.
+test("parsePackageJson reads overrides, including nested and version-qualified keys", () => {
+  const json = `{
+  "overrides": {
+    "lodash": "^4.17.21",
+    "@babel/core@^7.0.0": "7.24.0",
+    "typescript": {
+      ".": "~5.7.0",
+      "left-pad": "1.3.0"
+    }
+  }
+}`;
+  const entries = parsePackageJson(fakeDocument(json), {
+    sections: ["overrides"],
+    autoDetectSections: false,
+  });
+  expect(entries.map((e) => `${e.section}/${e.name}@${e.spec}#${e.line}`)).toEqual([
+    "overrides/lodash@^4.17.21#2",
+    "overrides/@babel/core@7.24.0#3",
+    "overrides/typescript@~5.7.0#5",
+    "overrides/left-pad@1.3.0#6",
+  ]);
+});
+
 test("parsePackageJson keeps working while the JSON is half-typed", () => {
   const entries = parsePackageJson(fakeDocument(`{ "dependencies": { "a": "^1.0.0", "b": `), {
     sections: ["dependencies"],

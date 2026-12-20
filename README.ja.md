@@ -101,7 +101,7 @@ Vim/Neovim プラグインはリポジトリの直下にあるので、どのプ
 | `packageLicenseViewer.npm.registry` | `https://registry.npmjs.org` | npm レジストリのベース URL。 |
 | `packageLicenseViewer.npm.useRegistry` | `true` | レジストリへの問い合わせを許可します。`false` にするとネットワークを使わずに動作します。 |
 | `packageLicenseViewer.npm.useLockfiles` | `true` | ロックファイルを読み、ロックされた正確なバージョンを使います。 |
-| `packageLicenseViewer.npm.sections` | 標準の4セクション | 常に注釈を表示するセクション。 |
+| `packageLicenseViewer.npm.sections` | 標準の5セクション | 常に注釈を表示するセクション。 |
 | `packageLicenseViewer.npm.autoDetectSections` | `true` | キーが `dependencies` で終わるほかのトップレベルのオブジェクトにも注釈を表示します。 |
 | `packageLicenseViewer.npm.pnpmWorkspaceCatalogs` | `true` | `pnpm-workspace.yaml` の `catalog:` と `catalogs:` にも注釈を表示します。 |
 | `packageLicenseViewer.jsr.enabled` | `true` | Deno のマニフェストと import map に注釈を表示します。 |

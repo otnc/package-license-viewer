@@ -222,7 +222,8 @@
             "dependencies",
             "devDependencies",
             "peerDependencies",
-            "optionalDependencies"
+            "optionalDependencies",
+            "overrides"
           ],
           "description": "Top-level package.json sections that are always annotated."
         },
