@@ -39,6 +39,7 @@ Hover an annotation to see the resolved version, where the information came from
 | Ruby | ✅ | ✅ | bundler, gem | [@muse-chan](https://github.com/muse-chan) | `Gemfile` and `*.gemspec` declarations resolved against rubygems.org / `Gemfile.lock`; no local Ruby install needed |
 | PHP | ✅ | ✅ | Composer | [@v420v](https://github.com/v420v) | `composer.json` requirements resolved against `vendor/` / `composer.lock` / Packagist; no local PHP or Composer install needed |
 | Python | ✅ | ✅ | pip, uv, Poetry, PDM, Pipenv | [@otnc](https://github.com/otnc) | `pyproject.toml`, `requirements*.txt` and `Pipfile` declarations resolved against `.venv`, the lockfile (`uv.lock`, `poetry.lock`, `pdm.lock`, `pylock.toml` or `Pipfile.lock`) and PyPI; no local Python install needed |
+| Emela | ✅ | ✅ | emela pome | [@Allianaab2m](https://github.com/Allianaab2m) | `Pome.toml` dependencies at the version `Pome.lock` pins, reading `[pome].license` from the Pome cache (`~/.emela/pomes`) and then the Pome proxy; no local Emela install needed, and Pomes matching `EMELA_POMEPRIVATE` are never looked up |
 | Your language? |  |  |  |  | Not listed? Support for more languages is welcome. Open an [issue](https://github.com/otnc/package-license-viewer/issues) or a pull request (see [CONTRIBUTING.md](CONTRIBUTING.md#adding-another-ecosystem)). |
 
 See [docs/resolution-details.md](docs/resolution-details.md) for how each language resolves a license, notes for each package manager, and known cases where the registry has no license data (such as JSR).
@@ -80,7 +81,7 @@ Node.js 22 or later and npm must be on `$PATH`. The plugin builds the language s
 | Setting | Default | Description |
 | --- | --- | --- |
 | `packageLicenseViewer.enabled` | `true` | Show inline license annotations. |
-| `packageLicenseViewer.format` | `${license}` | Template for the annotation text. Placeholders: `${license}`, `${version}`, `${name}`, `${source}`, `${nodeEngine}`, `${rubyVersion}`, `${rustVersion}`, `${goVersion}`, `${phpVersion}`, `${pythonVersion}`. |
+| `packageLicenseViewer.format` | `${license}` | Template for the annotation text. Placeholders: `${license}`, `${version}`, `${name}`, `${source}`, `${nodeEngine}`, `${rubyVersion}`, `${rustVersion}`, `${goVersion}`, `${phpVersion}`, `${pythonVersion}`, `${emelaVersion}`. |
 | `packageLicenseViewer.showResolvedVersion` | `false` | Append the resolved version, e.g. `MIT · 4.17.21`. |
 | `packageLicenseViewer.showNodeEngine` | `true` | Append the package's `engines.node` range, when it has one, e.g. `MIT (Node: >=20)`. |
 | `packageLicenseViewer.showRubyVersion` | `true` | Append a gem's `required_ruby_version` range, when it has one, e.g. `MIT (Ruby: >=3.0)`. |
@@ -88,6 +89,7 @@ Node.js 22 or later and npm must be on `$PATH`. The plugin builds the language s
 | `packageLicenseViewer.showGoVersion` | `true` | Append a module version's `go` directive, when it has one, e.g. `MIT (Go: >=1.21)`. |
 | `packageLicenseViewer.showPhpVersion` | `true` | Append a package's `require.php` constraint, when it has one, e.g. `MIT (PHP: >=8.1)`. |
 | `packageLicenseViewer.showPythonVersion` | `true` | Append a release's `Requires-Python`, when it has one, e.g. `MIT (Python: >=3.9)`. |
+| `packageLicenseViewer.showEmelaVersion` | `true` | Append a Pome version's `emela` (minimum compiler version), e.g. `MIT (Emela: >= 0.29.0)`. |
 | `packageLicenseViewer.unknownText` | `""` | Text shown when the license is unknown. Leave it empty to show nothing. |
 | `packageLicenseViewer.annotationColor` | `editorCodeLens.foreground` | Color of the annotation except the license part: a theme color ID or a CSS color such as `#88888899`. |
 | `packageLicenseViewer.licenseColor` | `charts.green` | Color of the license part of the annotation: a theme color ID or a CSS color. |
@@ -122,6 +124,8 @@ Node.js 22 or later and npm must be on `$PATH`. The plugin builds the language s
 | `packageLicenseViewer.pypi.enabled` | `true` | Annotate the dependencies declared in `pyproject.toml`, `requirements*.txt` and `Pipfile`. |
 | `packageLicenseViewer.pypi.useLockfiles` | `true` | Use a uniquely matching version from `uv.lock`, `poetry.lock`, `pdm.lock`, `pylock.toml` or `Pipfile.lock` when the package is not installed in the project's virtual environment. |
 | `packageLicenseViewer.pypi.useRegistry` | `true` | Allow PyPI requests. When disabled, packages installed in `.venv` or `venv` and existing cached metadata are still used. |
+| `packageLicenseViewer.emela.enabled` | `true` | Annotate the dependencies declared in `Pome.toml`. |
+| `packageLicenseViewer.emela.useRegistry` | `true` | Allow requests to the Pome proxy (`EMELA_POMEPROXY`, `https://pomes.emela.dev` by default). Pomes matching `EMELA_POMEPRIVATE` are never looked up either way. When disabled, the Pome cache (`~/.emela/pomes`) and existing cached metadata are still used. |
 
 ## Command line and CI
 

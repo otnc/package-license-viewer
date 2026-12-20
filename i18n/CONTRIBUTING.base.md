@@ -219,6 +219,26 @@ PyPI に何を送ってよいかは、カスタムインデックスの設定で
 :::
 
 :::kiritan{locale=en}
+### Emela implementation
+
+Emela's implementation lives in [`packages/core/src/providers/emela/`](packages/core/src/providers/emela/). [`parse.ts`](packages/core/src/providers/emela/parse.ts) reads `[dependencies]` and `[dev-dependencies]` of `Pome.toml` with the shared TOML reader, and leaves a Pome named in `[replace]` unresolved. [`local.ts`](packages/core/src/providers/emela/local.ts) reads `Pome.lock` beside the manifest for the version minimal version selection settled on, and the Pome cache (`$EMELA_POME_CACHE`, `~/.emela/pomes`) for that version's verified `Pome.toml`. [`client.ts`](packages/core/src/providers/emela/client.ts) reads the same file from the Pome proxy, trying `EMELA_POMEPROXY` in order past 404 and 410.
+
+The license is `[pome].license`, the author's own declaration. [`spec.ts`](packages/core/src/providers/emela/spec.ts) checks it for SPDX expression syntax the same way `emela-pome` does (`crates/emela-pome/src/license.rs` in the compiler), and an invalid value counts as declaring none. `[pome].emela` becomes `emelaVersion`, shown like npm's `engines.node`. A Pome matching `EMELA_POMEPRIVATE` is never sent to a proxy; keep that check ahead of every network call.
+
+Nothing here runs `emela` or git, follows `direct`, or verifies hashes against the sumdb.
+:::
+
+:::kiritan{locale=ja}
+### Emelaの実装
+
+Emelaの実装は [`packages/core/src/providers/emela/`](packages/core/src/providers/emela/) にあります。[`parse.ts`](packages/core/src/providers/emela/parse.ts) は共通の TOML リーダーで `Pome.toml` の `[dependencies]` と `[dev-dependencies]` を読み、`[replace]` にある Pome は解決しません。[`local.ts`](packages/core/src/providers/emela/local.ts) は、マニフェストの隣の `Pome.lock` から minimal version selection で決まったバージョンを読み、Pome キャッシュ(`$EMELA_POME_CACHE`、既定は `~/.emela/pomes`)からそのバージョンの検証済み `Pome.toml` を読みます。[`client.ts`](packages/core/src/providers/emela/client.ts) は同じファイルを Pome プロキシから読みます。`EMELA_POMEPROXY` を順に試し、404 と 410 のときだけ次へ進みます。
+
+ライセンスは作者自身が宣言する `[pome].license` です。[`spec.ts`](packages/core/src/providers/emela/spec.ts) は `emela-pome`(コンパイラの `crates/emela-pome/src/license.rs`)と同じ規則で SPDX 式の構文だけを確かめ、構文に合わない値はライセンスの宣言なしとして扱います。`[pome].emela` は `emelaVersion` になり、npm の `engines.node` と同じ形で表示します。`EMELA_POMEPRIVATE` に一致する Pome はプロキシに送りません。この確認はどのネットワークアクセスよりも前に置いてください。
+
+`emela` や git の実行、`direct` の取得、sumdb とのハッシュ照合はここには含まれません。
+:::
+
+:::kiritan{locale=en}
 ## Adding another ecosystem
 
 Implement `LicenseProvider`, register it, and add its activation events and settings.
@@ -440,7 +460,7 @@ Each test suite runs in the environment it exercises.
 
 [`test/fixtures/`](test/fixtures/) contains shared lockfiles and sample workspaces produced by running npm, pnpm, Yarn, and Bun.
 
-When adding a provider or changing resolution logic, add a unit test next to the existing ones in [`packages/core/test/`](packages/core/test/), following whichever of `npm.test.ts` (npm/JSR), `crates.test.ts` (Cargo), `moonbit.test.ts` (MoonBit) or `go.test.ts` (Go), `rubygems.test.ts` (Ruby), `composer.test.ts` (Composer) or `pypi.test.ts` (Python) matches your ecosystem's shape. Reach for an integration test only when the behavior genuinely needs a real VS Code host (activation, `vscode.workspace.fs`, real settings) — the suites build on the fixtures under [`test/fixtures/workspace/`](test/fixtures/workspace/), [`test/fixtures/cargo-workspace/`](test/fixtures/cargo-workspace/), [`test/fixtures/moonbit-workspace/`](test/fixtures/moonbit-workspace/), [`test/fixtures/go-workspace/`](test/fixtures/go-workspace/), [`test/fixtures/ruby-workspace/`](test/fixtures/ruby-workspace/) and [`test/fixtures/composer-workspace/`](test/fixtures/composer-workspace/).
+When adding a provider or changing resolution logic, add a unit test next to the existing ones in [`packages/core/test/`](packages/core/test/), following whichever of `npm.test.ts` (npm/JSR), `crates.test.ts` (Cargo), `moonbit.test.ts` (MoonBit) or `go.test.ts` (Go), `rubygems.test.ts` (Ruby), `composer.test.ts` (Composer), `pypi.test.ts` (Python) or `emela.test.ts` (Emela) matches your ecosystem's shape. Reach for an integration test only when the behavior genuinely needs a real VS Code host (activation, `vscode.workspace.fs`, real settings) — the suites build on the fixtures under [`test/fixtures/workspace/`](test/fixtures/workspace/), [`test/fixtures/cargo-workspace/`](test/fixtures/cargo-workspace/), [`test/fixtures/moonbit-workspace/`](test/fixtures/moonbit-workspace/), [`test/fixtures/go-workspace/`](test/fixtures/go-workspace/), [`test/fixtures/ruby-workspace/`](test/fixtures/ruby-workspace/) and [`test/fixtures/composer-workspace/`](test/fixtures/composer-workspace/).
 :::
 
 :::kiritan{locale=ja}
@@ -455,7 +475,7 @@ When adding a provider or changing resolution logic, add a unit test next to the
 
 [`test/fixtures/`](test/fixtures/) には、npm、pnpm、Yarn、Bun で生成したロックファイルとサンプルワークスペースを置いています。各テストで共通して使います。
 
-プロバイダーの追加や解決ロジックの変更を行う際は、[`packages/core/test/`](packages/core/test/) 内の既存のテストの隣にユニットテストを追加してください。対象のエコシステムの形に近いもの、`npm.test.ts`(npm/JSR)、`crates.test.ts`(Cargo)、`moonbit.test.ts`(MoonBit)、`go.test.ts`(Go)、`rubygems.test.ts`(Ruby)、`composer.test.ts`(Composer)、`pypi.test.ts`(Python)のいずれかに倣ってください。Integrationテストが必要になるのは、実際のVS Codeホスト(アクティベーション、`vscode.workspace.fs`、実際の設定)に本当に依存する挙動を検証する場合だけです。各テストスイートは [`test/fixtures/workspace/`](test/fixtures/workspace/)、[`test/fixtures/cargo-workspace/`](test/fixtures/cargo-workspace/)、[`test/fixtures/moonbit-workspace/`](test/fixtures/moonbit-workspace/)、[`test/fixtures/go-workspace/`](test/fixtures/go-workspace/)、[`test/fixtures/ruby-workspace/`](test/fixtures/ruby-workspace/)、[`test/fixtures/composer-workspace/`](test/fixtures/composer-workspace/) のフィクスチャを共通で使っています。
+プロバイダーの追加や解決ロジックの変更を行う際は、[`packages/core/test/`](packages/core/test/) 内の既存のテストの隣にユニットテストを追加してください。対象のエコシステムの形に近いもの、`npm.test.ts`(npm/JSR)、`crates.test.ts`(Cargo)、`moonbit.test.ts`(MoonBit)、`go.test.ts`(Go)、`rubygems.test.ts`(Ruby)、`composer.test.ts`(Composer)、`pypi.test.ts`(Python)、`emela.test.ts`(Emela)のいずれかに倣ってください。Integrationテストが必要になるのは、実際のVS Codeホスト(アクティベーション、`vscode.workspace.fs`、実際の設定)に本当に依存する挙動を検証する場合だけです。各テストスイートは [`test/fixtures/workspace/`](test/fixtures/workspace/)、[`test/fixtures/cargo-workspace/`](test/fixtures/cargo-workspace/)、[`test/fixtures/moonbit-workspace/`](test/fixtures/moonbit-workspace/)、[`test/fixtures/go-workspace/`](test/fixtures/go-workspace/)、[`test/fixtures/ruby-workspace/`](test/fixtures/ruby-workspace/)、[`test/fixtures/composer-workspace/`](test/fixtures/composer-workspace/) のフィクスチャを共通で使っています。
 :::
 
 :::kiritan{locale=en}
